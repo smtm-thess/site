@@ -6,7 +6,8 @@
 //    ρεπορτάζ το βράδυ της απεργίας), παίρνει αυτό αμέσως τη θέση του.
 // 2. «text»: το νεότερο κείμενο, όσο είναι το πολύ FRESH_DAYS ημερών. Όταν ο
 //    αγώνας περάσει, μετράνε μόνο κείμενα από τη μέρα του και μετά, για να μη
-//    μένει στην κορυφή το κάλεσμα για κάτι που έγινε.
+//    μένει στην κορυφή το κάλεσμα για κάτι που έγινε. Με «hero: false» στο κείμενο
+//    φεύγει νωρίτερα.
 // 3. «sse»: αλλιώς, το μόνιμο μπλοκ της Κλαδικής Συλλογικής Σύμβασης.
 import { agonas } from '../data/agonas';
 import { todayAthens, isoDate } from './dates';
@@ -22,7 +23,7 @@ export async function hero(): Promise<Hero> {
   const today = todayAthens();
   // Τα κείμενα από τη μέρα του αγώνα και μετά, το νεότερο πρώτο
   const since = (await allTexts()).filter(
-    (t) => t.id !== agonas.text && isoDate(t.data.date) >= agonas.countTo,
+    (t) => t.id !== agonas.text && t.data.hero && isoDate(t.data.date) >= agonas.countTo,
   );
   if (today <= agonas.until) return since[0] ? { mode: 'text', text: since[0] } : { mode: 'agonas' };
   const latest = since[0];

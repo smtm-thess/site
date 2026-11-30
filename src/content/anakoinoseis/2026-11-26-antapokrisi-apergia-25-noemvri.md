@@ -5,6 +5,7 @@ sub:
 date: 2026-11-26
 kind: "Ανταπόκριση"
 cat: drasi
+hero: false
 video:
   src: "/video/2026-11-26-antapokrisi.mp4"
   poster: "/video/2026-11-26-antapokrisi.jpg"

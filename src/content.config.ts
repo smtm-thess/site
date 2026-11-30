@@ -33,6 +33,9 @@ const anakoinoseis = defineCollection({
     share: image().optional(),
     // Παλιά κείμενα που μένουν στο παλιό site: η λίστα δείχνει εκεί
     external: z.string().url().optional(),
+    // false: το κείμενο φεύγει από την κορυφή της αρχικής πριν περάσουν οι 30 μέρες
+    // (μένει κανονικά στις ανακοινώσεις) και η αρχική γυρίζει στο μπλοκ της Σύμβασης
+    hero: z.boolean().default(true),
     draft: z.boolean().default(false),
   }),
 });
