@@ -1,0 +1,65 @@
+---
+// Η ενότητα για τη δουλειά μας. Πρώτα ο μηχανισμός της εκμετάλλευσης, η «νόμιμη
+// κλοπή». Μετά, όσα κάνει η εργοδοσία πέρα από αυτόν. Τα κείμενα είναι στο
+// src/content/douleia/, το όνομα της ενότητας στο src/consts.ts (SECTION).
+import Base from '../../layouts/Base.astro';
+import TopicCards from '../../components/TopicCards.astro';
+import { SECTION } from '../../consts';
+import { u } from '../../lib/url';
+import { allTopics, topicHref, topicOg } from '../../lib/douleia';
+import { upper } from '../../lib/og';
+
+const topics = await allTopics();
+const [first, ...rest] = topics;
+const [head, tail] = SECTION.title.split(', ');
+---
+<Base title={SECTION.title} description="Από πού βγαίνει το κέρδος τους, νόμιμα, και ένας οδηγός για όσα κάνει η εργοδοσία πέρα από αυτό: τι ισχύει, ποια κατάκτηση πάνε να μας πάρουν και πώς τα επιβάλλουμε οργανωμένοι." active="douleia" image={first ? topicOg(first) : undefined}>
+  <section class="page-head dark">
+    <div class="wrap">
+      <span class="lab">Μάθε τι σου ανήκει</span>
+      <h1 class="ph">{upper(head)}{tail && <>, <span class="red">{upper(tail)}</span></>}</h1>
+      <p class="lead">Πρώτα, από πού βγαίνει νόμιμα το κέρδος τους από τη δουλειά μας. Μετά, ένας οδηγός για όσα κάνει η εργοδοσία πέρα από αυτό.</p>
+    </div>
+  </section>
+
+  {first && (
+    <section class="band" aria-labelledby="dk-first">
+      <div class="wrap dk-lead">
+        <a class="dk-hit dk-hit-link" href={topicHref(first)}>
+          <b>{first.data.number.value}</b>
+          <p>{first.data.number.label}</p>
+        </a>
+        <div>
+          <span class="lab red">Πρώτα απ' όλα</span>
+          <h2 class="h2 dk-lead-h" id="dk-first"><a href={topicHref(first)}>{first.data.title}</a></h2>
+          <p class="lead" style="margin-top:18px">{first.data.summary}</p>
+          <div class="btn-row" style="margin-top:26px"><a class="btn btn-red" href={topicHref(first)}>Διάβασέ το</a></div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="band band-2" aria-labelledby="dk-more">
+      <div class="wrap">
+        <div class="sec-head"><h2 class="h2" id="dk-more">Ο ΟΔΗΓΟΣ</h2></div>
+        <p class="lead dk-bridge">{SECTION.bridge}</p>
+        <p class="dk-guide-note">Για κάθε ζήτημα: τι ισχύει, ποια κατάκτηση πάνε να μας πάρουν και τι κάνουμε μαζί με το σωματείο.</p>
+        <TopicCards topics={rest} />
+      </div>
+    </section>
+  )}
+
+  <section class="join-band dark" aria-labelledby="dk-join">
+    <div class="wrap">
+      <h2 id="dk-join">ΔΕΝ ΤΟ ΠΑΛΕΥΟΥΜΕ <em>ΜΟΝΟΙ</em></h2>
+      <div>
+        <p>Γράψε μας τι γίνεται στο γραφείο ή στο εργοτάξιο, και θα οργανώσουμε την απάντηση μαζί με τους συναδέλφους σου.</p>
+        <div class="btn-row">
+          <a class="btn btn-red" href={u('/melos/')}>Γίνε μέλος</a>
+          <a class="btn btn-line" href={u('/grapse/')}>Γράψε μας</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,31 @@
+---
+// Οι κάρτες της ενότητας για τη δουλειά μας, ο οδηγός ανά ζήτημα. Όσα έχουν γραφτεί
+// δείχνουν το ζήτημα, τον αριθμό μεγάλο, τον σύντομο τίτλο και μία πρόταση. Όσα δεν
+// έχουν γραφτεί ακόμα φαίνονται ως «έρχεται», χωρίς αριθμό και χωρίς σύνδεσμο.
+import { topicHref, type Topic } from '../lib/douleia';
+interface Props { topics: Topic[] }
+const { topics } = Astro.props;
+---
+<ol class="dk-cards">
+  {topics.map((t) => (
+    <li class:list={['dk-card', { soon: t.data.soon }]}>
+      {t.data.soon ? (
+        <div class="dk-card-in">
+          {t.data.issue && <span class="dk-issue">{t.data.issue}</span>}
+          <h3>{t.data.short}</h3>
+          <p class="dk-sum">{t.data.summary}</p>
+          <span class="dk-soon">Έρχεται</span>
+        </div>
+      ) : (
+        <a class="dk-card-in" href={topicHref(t)}>
+          {t.data.issue && <span class="dk-issue">{t.data.issue}</span>}
+          <b class="dk-num">{t.data.number.value}</b>
+          <p class="dk-num-label">{t.data.number.label}</p>
+          <h3>{t.data.short}</h3>
+          <p class="dk-sum">{t.data.summary}</p>
+          <span class="dk-go">Διάβασέ το</span>
+        </a>
+      )}
+    </li>
+  ))}
+</ol>

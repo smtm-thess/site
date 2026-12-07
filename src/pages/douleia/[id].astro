@@ -1,0 +1,99 @@
+---
+// Ένα κείμενο της ενότητας για τη δουλειά μας: ο αριθμός στην κορυφή, το κείμενο,
+// τι διεκδικούμε, το κάλεσμα, οι πηγές και τα υπόλοιπα κείμενα της ενότητας.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Wages from '../../components/Wages.astro';
+import TopicCards from '../../components/TopicCards.astro';
+import { SECTION } from '../../consts';
+import { u, abs } from '../../lib/url';
+import { allTopics, topicOg, type Topic } from '../../lib/douleia';
+import { longDate, readingMinutes } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  const topics = (await allTopics()).filter((t) => !t.data.soon);
+  return topics.map((t) => ({ params: { id: t.id }, props: { t } }));
+}
+
+const { t } = Astro.props as { t: Topic };
+const { Content } = await render(t);
+const d = t.data;
+const others = (await allTopics()).filter((x) => x.id !== t.id);
+const isFirst = d.order === 0;
+const url = abs(`${SECTION.href}${t.id}/`, Astro.site);
+const shareText = `${d.title} ${url}`;
+const enc = encodeURIComponent;
+const minutes = readingMinutes(t.body);
+---
+<Base title={d.title} description={d.summary} image={topicOg(t)} type="article" active="douleia">
+  <article>
+    <header class="art-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Διαδρομή"><a href={u(SECTION.href)}>{SECTION.title}</a></nav>
+        <h1 class="a-title">{d.title}</h1>
+        {d.sub.length > 0 && <p class="a-sub">{d.sub.map((s) => <span>{s}</span>)}</p>}
+        <p class="a-meta"><span>{minutes} {minutes === 1 ? 'λεπτό' : 'λεπτά'} ανάγνωση</span><span>Στοιχεία ως τις {longDate(d.updated)}</span></p>
+      </div>
+    </header>
+    <div class="wrap art-grid">
+      <div class="a-body">
+        <div class="dk-hit">
+          <b>{d.number.value}</b>
+          <p>{d.number.label}</p>
+        </div>
+        <Content />
+
+        <section class="dk-claim" aria-labelledby="dk-claim-h">
+          <h2 id="dk-claim-h">ΓΙ' ΑΥΤΟ ΔΙΕΚΔΙΚΟΥΜΕ</h2>
+          <Wages label="Κλαδική Σύμβαση με πρώτο μισθό, καθαρά" />
+          <ul class="demands">
+            <li>Σύμβαση για όλους<small>Και για όσους δουλεύουν με «μπλοκάκι»: κατάργηση του ΔΠΥ.</small></li>
+            <li>7ωρο – 5ήμερο – 35ωρο<small>Σταθερό ωράριο, πληρωμή κάθε ώρας υπερωρίας.</small></li>
+          </ul>
+        </section>
+
+        <div class="dk-join">
+          <p class="dk-join-h">ΔΕΝ ΤΟ ΠΑΛΕΥΟΥΜΕ ΜΟΝΟΙ</p>
+          <p>Ό,τι κι αν συμβαίνει στη δουλειά σου, γράψε μας. Μαζί με τους συναδέλφους σου θα οργανώσουμε την απάντηση.</p>
+          <div class="btn-row">
+            <a class="btn btn-paper" href={u('/melos/')}>Γίνε μέλος</a>
+            <a class="btn btn-line" href={u('/grapse/')}>Γράψε μας</a>
+          </div>
+        </div>
+
+        {d.sources.length > 0 && (
+          <details class="dk-sources">
+            <summary>Από πού τα παίρνουμε</summary>
+            <ul>
+              {d.sources.map((s) => <li>{s.url ? <a href={s.url} rel="noopener">{s.label}</a> : s.label}</li>)}
+            </ul>
+          </details>
+        )}
+      </div>
+      <aside class="art-side dk-side" aria-label="Μοίρασέ το">
+        <div class="side-box">
+          <span class="lab">Μοίρασέ το</span>
+          <div class="share">
+            <a class="chip" href={`viber://forward?text=${enc(shareText)}`}>VIBER</a>
+            <a class="chip" href={`https://wa.me/?text=${enc(shareText)}`} rel="noopener" target="_blank">WHATSAPP</a>
+            <a class="chip" href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`} rel="noopener" target="_blank">FACEBOOK</a>
+            <button class="chip" type="button" data-copy={url} data-copied="Ο σύνδεσμος αντιγράφηκε">ΑΝΤΙΓΡΑΦΗ</button>
+          </div>
+        </div>
+        <div class="side-box">
+          <span class="lab">{SECTION.title}</span>
+          <a class="more" href={u(SECTION.href)}>Όλα τα κείμενα της ενότητας</a>
+        </div>
+      </aside>
+    </div>
+    {others.length > 0 && (
+      <section class="band band-2" aria-labelledby="dk-more">
+        <div class="wrap">
+          <div class="sec-head"><h2 class="h2" id="dk-more">{isFirst ? 'Ο ΟΔΗΓΟΣ' : 'ΣΤΗΝ ΙΔΙΑ ΕΝΟΤΗΤΑ'}</h2></div>
+          {isFirst && <p class="lead dk-bridge">{SECTION.bridge}</p>}
+          <TopicCards topics={others} />
+        </div>
+      </section>
+    )}
+  </article>
+</Base>

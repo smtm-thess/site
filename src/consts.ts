@@ -42,9 +42,19 @@ export const WAGES = [
 ];
 export const WAGE_STEP = 'Από εκεί και πέρα, θεσμοθετημένη προσαύξηση κάθε δύο χρόνια.';
 
+// Η ενότητα για τη δουλειά μας (src/content/douleia/). Το όνομα αλλάζει μόνο εδώ.
+export const SECTION = {
+  title: 'Η δουλειά μας, τα κέρδη τους',
+  nav: 'Η δουλειά μας',
+  href: '/douleia/',
+  // η γέφυρα από τον μηχανισμό στα υπόλοιπα κείμενα
+  bridge: 'Πέρα από αυτή τη βασική, νόμιμη κλοπή, η εργοδοσία κάνει ακόμα και τα εξής.',
+};
+
 // Το κύριο μενού
 export const NAV = [
   { href: '/anakoinoseis/', label: 'Ανακοινώσεις', key: 'anakoinoseis' },
+  { href: SECTION.href, label: SECTION.nav, key: 'douleia' },
   { href: '/sse/', label: 'Κλαδική ΣΣΕ', key: 'sse' },
   { href: '/poioi-eimaste/', label: 'Ποιοι είμαστε', key: 'poioi' },
   { href: '/katastatiko/', label: 'Καταστατικό', key: 'katastatiko' },

@@ -40,4 +40,32 @@ const anakoinoseis = defineCollection({
   }),
 });
 
-export const collections = { anakoinoseis };
+// Η ενότητα για τη δουλειά μας (src/content/douleia/): πρώτα ο μηχανισμός της
+// εκμετάλλευσης, η «νόμιμη κλοπή», και μετά όσα κάνει η εργοδοσία πέρα από αυτόν.
+// Κάθε κείμενο έχει έναν αριθμό που φαίνεται μεγάλος στην κορυφή του.
+const douleia = defineCollection({
+  loader: glob({ base: './src/content/douleia', pattern: '*.md' }),
+  schema: z.object({
+    title: z.string(),
+    // σύντομος τίτλος για τις κάρτες και τη λίστα της ενότητας
+    short: z.string(),
+    // το ζήτημα του οδηγού με τα λόγια του συναδέλφου (π.χ. «Μισθός και δώρα»)
+    issue: z.string().optional(),
+    // σειρά μέσα στην ενότητα: 0 = ο μηχανισμός, μετά τα υπόλοιπα
+    order: z.number(),
+    sub: z.array(z.string()).default([]),
+    // ο μεγάλος αριθμός και τι σημαίνει, σε μία πρόταση
+    number: z.object({ value: z.string(), label: z.string() }),
+    summary: z.string(),
+    // πότε ελέγχθηκαν τελευταία τα στοιχεία
+    updated: z.coerce.date(),
+    sources: z.array(z.object({ label: z.string(), url: z.string().url().optional() })).default([]),
+    // η εικόνα κοινοποίησης: τίτλος (με | για αλλαγή γραμμής) και η γραμμή από κάτω
+    og: z.object({ title: z.string().optional(), line: z.string().optional() }).optional(),
+    // true: φαίνεται στην ενότητα ως «έρχεται», χωρίς δική του σελίδα
+    soon: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { anakoinoseis, douleia };
