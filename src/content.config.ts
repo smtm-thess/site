@@ -62,6 +62,11 @@ const douleia = defineCollection({
     sources: z.array(z.object({ label: z.string(), url: z.string().url().optional() })).default([]),
     // η εικόνα κοινοποίησης: τίτλος (με | για αλλαγή γραμμής) και η γραμμή από κάτω
     og: z.object({ title: z.string().optional(), line: z.string().optional() }).optional(),
+    // κείμενα του Σωματείου που πατάνε σε αυτό (π.χ. η ανακοίνωση για μια απόλυση):
+    // μπαίνουν σε κάρτα αμέσως μετά το κείμενο
+    related: z
+      .array(z.object({ href: z.string(), kicker: z.string(), title: z.string(), line: z.string().optional() }))
+      .default([]),
     // true: φαίνεται στην ενότητα ως «έρχεται», χωρίς δική του σελίδα
     soon: z.boolean().default(false),
     draft: z.boolean().default(false),

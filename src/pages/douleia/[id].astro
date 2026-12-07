@@ -43,6 +43,14 @@ const minutes = readingMinutes(t.body);
         </div>
         <Content />
 
+        {d.related.map((r) => (
+          <a class="dk-rel" href={u(r.href)}>
+            <span class="dk-rel-k">{r.kicker}</span>
+            <b>{r.title}</b>
+            {r.line && <span class="dk-rel-l">{r.line}</span>}
+          </a>
+        ))}
+
         <section class="dk-claim" aria-labelledby="dk-claim-h">
           <h2 id="dk-claim-h">ΓΙ' ΑΥΤΟ ΔΙΕΚΔΙΚΟΥΜΕ</h2>
           <Wages label="Κλαδική Σύμβαση με πρώτο μισθό, καθαρά" />

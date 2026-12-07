@@ -224,6 +224,9 @@ form{display:grid;gap:22px;align-content:start}
 .a-closing{margin-top:2.2em;background:var(--red);color:var(--paper);padding:30px 24px;text-align:center;display:grid;gap:10px}
 .a-closing p{margin:0!important;font-family:var(--display);font-weight:900;font-size:clamp(25px,3.2vw,38px);line-height:1;text-wrap:balance}
 .a-closing p:last-child{margin-top:8px!important;color:var(--ink);font-weight:800;font-size:clamp(18px,2vw,23px);letter-spacing:.03em}
+/* δύο συνθήματα στο κλείσιμο: και τα δύο μεγάλα, το δεύτερο μαύρο */
+.a-closing.two p:last-child{margin-top:0!important;font-weight:900;font-size:clamp(25px,3.2vw,38px);letter-spacing:0}
+.a-body u{text-decoration-thickness:2px;text-underline-offset:3px}
 .art-side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);display:grid;gap:18px}
 .event-card{background:var(--red);color:var(--paper);padding:20px 20px 22px}
 .event-card .lab{color:var(--ink)}
@@ -444,6 +447,14 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 .dk-clock-leg span{display:block;margin-top:4px;color:rgba(241,236,226,.82)}
 .a-body .dk-clock .dk-clock-rate{margin-top:22px;padding-top:16px;border-top:1px solid rgba(241,236,226,.3);font-weight:800;font-size:16.5px;line-height:1.4;color:var(--paper)}
 .dk-clock figcaption{margin-top:12px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.a-body .dk-clock .dk-clock-more{margin-top:12px;font-size:14.5px;color:rgba(241,236,226,.82)}
+.a-body .dk-clock-more a{color:var(--paper);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
+/* κάρτα με κείμενο του Σωματείου που πατάει στη σελίδα (π.χ. ανακοίνωση) */
+.a-body a.dk-rel{display:grid;gap:5px;margin:2.4em 0 0;padding:18px 22px 20px;border-left:6px solid var(--red);background:var(--paper-2);color:var(--ink);text-decoration:none}
+.dk-rel-k{font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.dk-rel b{font-family:var(--display);font-weight:900;font-size:clamp(26px,3vw,34px);line-height:1}
+.dk-rel-l{font-weight:700;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.a-body a.dk-rel:hover b,.a-body a.dk-rel:focus-visible b{color:var(--red)}
 
 /* responsive */
 @media (max-width:1000px){
