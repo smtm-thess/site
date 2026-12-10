@@ -80,7 +80,8 @@ function doPost(e) {
     // ίδιο email στο ίδιο ψήφισμα: δεν γράφεται δεύτερη φορά
     if (sh.getLastRow() > 1) {
       var prev = sh.getRange(2, 3, sh.getLastRow() - 1, 5).getValues();
-      for (var i = 0; i < prev.length; i++) if (prev[i][0] === slug && String(prev[i][4]).toLowerCase() === email) return out_({ ok: true, dup: true });
+      var imgs = sh.getRange(2, 8, sh.getLastRow() - 1, 1).getValues();
+      for (var i = 0; i < prev.length; i++) if (prev[i][0] === slug && String(prev[i][4]).toLowerCase() === email) return out_({ ok: true, dup: true, img: String(imgs[i][0]) });
     }
     var ext = m[1] === 'png' ? 'png' : 'jpg';
     var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], slug + '-' + Date.now() + '.' + ext);
@@ -92,5 +93,5 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-  return out_({ ok: true });
+  return out_({ ok: true, img: img });
 }

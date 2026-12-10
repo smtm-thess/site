@@ -617,3 +617,7 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 .ps-jump{display:none}
 @media (max-width:1000px){.ps-jump{display:inline-flex;margin-top:22px}.ps-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.ps-item img,.ps-noimg{height:80px}.ps-item.is-o img{height:96px}}
 .ps-cta{margin:26px 0 30px}.a-body .ps-cta a{color:var(--paper);text-decoration:none}
+.ps-manual{font-size:14px}
+.ps-manual summary{cursor:pointer;font-weight:700;text-decoration:underline}
+.ps-manual p{margin:8px 0 10px;overflow-wrap:anywhere}
+.ps-manual .btn{padding:9px 13px;font-size:14px}

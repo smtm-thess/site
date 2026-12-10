@@ -6,7 +6,14 @@ import Base from '../../layouts/Base.astro';
 import { psifisma as p } from '../../data/psifisma';
 import { u, abs } from '../../lib/url';
 const url = abs(`/psifisma/${p.slug}/`, Astro.site);
-const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, url });
+// Το πλήρες ψήφισμα για το μέιλ σωματείων και φορέων (ξεκινά «ΣΩΜΑΤΕΙΟ Χ – ΨΗΦΙΣΜΑ»)
+const orgText = [
+  p.paragraphs[0].replace(p.orgOpening[0], p.orgOpening[1]),
+  ...p.paragraphs.slice(1),
+  'Απαιτούμε:\n' + p.demands.map((d) => '– ' + d).join('\n'),
+  p.closing,
+].join('\n\n');
+const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, url, title: p.title, orgText });
 ---
 <Base title={p.title} description={p.description} active="anakoinoseis">
   <section class="page-head dark ps-head">
@@ -53,8 +60,13 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
       <div class="ps-done" id="ps-done" hidden tabindex="-1">
         <h2 class="ps-form-h">Ευχαριστούμε!</h2>
         <p>Η υπογραφή σου καταγράφηκε. Θα φανεί στη λίστα μόλις την ελέγξουμε.</p>
-        <p class="ps-done-strong">Στείλε τώρα και εσύ μέιλ στη διοίκηση. Ανοίγει έτοιμο στο δικό σου email, το διαβάζεις και το στέλνεις.</p>
+        <p class="ps-done-strong" id="ps-done-strong">Στείλε τώρα και εσύ μέιλ στη διοίκηση. Ανοίγει έτοιμο στο δικό σου email, το διαβάζεις και το στέλνεις.</p>
         <a class="btn btn-red" id="ps-mail" href="#">Στείλε μέιλ στη διοίκηση</a>
+        <details class="ps-manual">
+          <summary>Δεν άνοιξε το email σου;</summary>
+          <p>Στείλε το κείμενο από όπου στέλνεις συνήθως. Προς: <b id="ps-to"></b><span id="ps-cc-w">, κοινοποίηση: <b id="ps-cc"></b></span>. Θέμα: <b id="ps-subj"></b></p>
+          <button type="button" class="btn btn-ghost" id="ps-copy">Αντιγραφή κειμένου</button>
+        </details>
         <div class="ps-share">
           <span class="lab">Μοίρασέ το</span>
           <div class="share">
@@ -175,19 +187,33 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
       var data = { action: 'sign', slug: C.slug, type: type(), name: name, role: $('ps-role').value.trim(), email: email, sig: sig, hp: form.website.value };
       fetch(C.endpoint, { method: 'POST', body: JSON.stringify(data) })
         .then(function (r) { return r.json(); })
-        .then(function (res) { if (!res.ok) throw new Error(res.error || 'x'); sent = data; done(); })
+        .then(function (res) { if (!res.ok) throw new Error(res.error || 'x'); sent = data; sent.img = res.img || ''; done(); })
         .catch(function () { fail('Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο ή γράψε μας στο info@smtm.gr.'); })
         .finally(function () { btn.disabled = false; btn.textContent = 'ΥΠΟΓΡΑΦΩ'; });
     });
     function fail(m, id) { err.textContent = m; if (id) $(id).focus(); return false; }
     function done() {
       form.hidden = true; var d = $('ps-done'); d.hidden = false; d.focus();
-      var person = sent.type === 'atomo', m = C.mail;
-      var body = m.body.join('\n').replace('{verb}', person ? 'Απαιτώ' : 'Απαιτούμε').replace('{name}', sent.name + (sent.role ? ', ' + sent.role : ''));
-      var href = 'mailto:' + encodeURIComponent(m.to).replace('%40', '@') + '?' + (m.cc ? 'cc=' + encodeURIComponent(m.cc) + '&' : '') +
-        'subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(body);
+      var person = sent.type === 'atomo', m = C.mail, who = sent.name + (sent.role ? ', ' + sent.role : ''), subject, body;
+      if (!person) {
+        $('ps-done-strong').textContent = 'Στείλτε τώρα το ψήφισμα και στη διοίκηση. Ανοίγει έτοιμο μέιλ από το email σας, με όλο το κείμενο, το όνομα του σωματείου και τη σφραγίδα σας. Το διαβάζετε και το στέλνετε.';
+        $('ps-mail').textContent = 'Στείλτε το ψήφισμα στη διοίκηση';
+      }
+      if (person) {
+        subject = m.subject;
+        body = m.body.join('\n').replace('{verb}', 'Απαιτώ').replace('{name}', who);
+      } else {
+        subject = sent.name + ' – Ψήφισμα: ' + C.title;
+        body = sent.name.toLocaleUpperCase('el-GR').normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '\nΨΗΦΙΣΜΑ\n\n' + C.title + '\n\n' + C.orgText + '\n\n' + who +
+          (sent.img ? '\n\n' + (sent.type === 'somateio' ? 'Η σφραγίδα του σωματείου' : 'Η σφραγίδα μας') + ': ' + sent.img : '');
+      }
+      var href = 'mailto:' + m.to + '?' + (m.cc ? 'cc=' + m.cc + '&' : '') + 'subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
       $('ps-mail').href = href;
-      if (!m.to) $('ps-mail').hidden = true;
+      $('ps-to').textContent = m.to; $('ps-cc').textContent = m.cc; $('ps-cc-w').hidden = !m.cc; $('ps-subj').textContent = subject;
+      $('ps-copy').onclick = function () {
+        var b = this; navigator.clipboard.writeText(body).then(function () { b.textContent = 'Αντιγράφηκε!'; });
+      };
+      if (!m.to) { $('ps-mail').hidden = true; d.querySelector('.ps-manual').hidden = true; }
     }
   })();
   </script>
