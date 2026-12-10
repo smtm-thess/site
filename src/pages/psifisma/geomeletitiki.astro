@@ -15,7 +15,7 @@ const orgText = [
 ].join('\n\n');
 const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.mail.cc }, slug: p.slug, url, title: p.title, kicker: p.kicker, orgText });
 ---
-<Base title={p.title} description={p.description} active="anakoinoseis">
+<Base title={p.title} description={p.description} image={`/og/psifisma/${p.slug}.png`} active="anakoinoseis">
   <section class="page-head dark ps-head">
     <div class="wrap">
       <span class="lab">{p.kicker}</span>
