@@ -6,20 +6,24 @@ import Base from '../../layouts/Base.astro';
 import { psifisma as p } from '../../data/psifisma';
 import { u, abs } from '../../lib/url';
 const url = abs(`/psifisma/${p.slug}/`, Astro.site);
-// Το πλήρες ψήφισμα για το μέιλ σωματείων και φορέων (ξεκινά «ΣΩΜΑΤΕΙΟ Χ – ΨΗΦΙΣΜΑ»)
+// Το πλήρες ψήφισμα για το μέιλ των σωματείων (ξεκινά «ΣΩΜΑΤΕΙΟ Χ – ΨΗΦΙΣΜΑ»)
 const orgText = [
   p.paragraphs[0].replace(p.orgOpening[0], p.orgOpening[1]),
   ...p.paragraphs.slice(1),
-  'Απαιτούμε:\n' + p.demands.map((d) => '– ' + d).join('\n'),
+  p.demands,
   p.closing,
 ].join('\n\n');
-const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, url, title: p.title, orgText });
+const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.mail.cc }, slug: p.slug, url, title: p.title, kicker: p.kicker, orgText });
 ---
 <Base title={p.title} description={p.description} active="anakoinoseis">
   <section class="page-head dark ps-head">
     <div class="wrap">
       <span class="lab">{p.kicker}</span>
       <h1 class="ps-title">{p.title}</h1>
+      <ol class="ps-steps">
+        <li><b>Υπογράφει το σωματείο</b> με το όνομα και τη σφραγίδα του, στη φόρμα αυτής της σελίδας.</li>
+        <li><b>Στέλνει το ψήφισμα στη διοίκηση της εταιρείας.</b> Μετά την υπογραφή ανοίγει έτοιμο μέιλ, με όλο το κείμενο και τη σφραγίδα.</li>
+      </ol>
       <a class="btn btn-red ps-jump" href="#ps-form">Υπόγραψε το ψήφισμα</a>
     </div>
   </section>
@@ -27,18 +31,18 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
   <div class="wrap ps-grid">
     <div class="ps-text">
       {p.paragraphs.map((t) => <p>{t}</p>)}
-      <h2 class="ps-h">Απαιτούμε</h2>
-      <ul class="ps-demands">{p.demands.map((d) => <li>{d}</li>)}</ul>
+      <p>{p.demands}</p>
       <p>{p.closing}</p>
     </div>
 
     <aside class="ps-side" aria-label="Υπόγραψε το ψήφισμα">
       <form class="ps-form" id="ps-form" novalidate>
         <h2 class="ps-form-h">Υπόγραψε το ψήφισμα</h2>
+        <p class="ps-hint" id="ps-hint">Μετά την υπογραφή, στείλτε το ψήφισμα και στη διοίκηση της εταιρείας: θα σας ανοίξει έτοιμο μέιλ.</p>
         <div class="ps-tabs" role="radiogroup" aria-label="Υπογράφεις ως">
-          <label><input type="radio" name="type" value="atomo" checked><span>Άτομο</span></label>
-          <label><input type="radio" name="type" value="somateio"><span>Σωματείο</span></label>
+          <label><input type="radio" name="type" value="somateio" checked><span>Σωματείο</span></label>
           <label><input type="radio" name="type" value="foreas"><span>Φορέας</span></label>
+          <label><input type="radio" name="type" value="atomo"><span>Άτομο</span></label>
         </div>
         <div class="field"><label for="ps-name" id="ps-name-l">Ονοματεπώνυμο *</label><input id="ps-name" name="name" required maxlength="140" autocomplete="name"></div>
         <div class="field"><label for="ps-role" id="ps-role-l">Ιδιότητα (προαιρετικό)</label><input id="ps-role" name="role" maxlength="120" placeholder="π.χ. μηχανικός, μέλος σωματείου"></div>
@@ -60,7 +64,8 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
       <div class="ps-done" id="ps-done" hidden tabindex="-1">
         <h2 class="ps-form-h">Ευχαριστούμε!</h2>
         <p>Η υπογραφή σου καταγράφηκε. Θα φανεί στη λίστα μόλις την ελέγξουμε.</p>
-        <p class="ps-done-strong" id="ps-done-strong">Στείλε τώρα και εσύ μέιλ στη διοίκηση. Ανοίγει έτοιμο στο δικό σου email, το διαβάζεις και το στέλνεις.</p>
+        <div class="ps-mail-wrap" id="ps-mail-wrap">
+        <p class="ps-done-strong">Στείλτε τώρα το ψήφισμα και στη διοίκηση της εταιρείας. Ανοίγει έτοιμο μέιλ από το email σας, με όλο το κείμενο, το όνομα του σωματείου και τη σφραγίδα σας. Το διαβάζετε και το στέλνετε.</p>
         <div class="ps-mail-btns" id="ps-mail-btns">
           <a class="btn btn-red" id="ps-gmail" href="#" target="_blank" rel="noopener">Άνοιγμα στο Gmail</a>
           <a class="btn btn-ghost" id="ps-outlook" href="#" target="_blank" rel="noopener">Άνοιγμα στο Outlook / Hotmail</a>
@@ -72,6 +77,7 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
           <p>Στείλε το κείμενο από όπου στέλνεις συνήθως. Προς: <b id="ps-to"></b><span id="ps-cc-w">, κοινοποίηση: <b id="ps-cc"></b></span>. Θέμα: <b id="ps-subj"></b></p>
           <button type="button" class="btn btn-ghost" id="ps-copy">Αντιγραφή κειμένου</button>
         </details>
+        </div>
         <div class="ps-share">
           <span class="lab">Μοίρασέ το</span>
           <div class="share">
@@ -128,6 +134,7 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
         $('ps-role').placeholder = person ? 'π.χ. μηχανικός, μέλος σωματείου' : 'π.χ. Θεσσαλονίκη, οικοδόμοι';
         $('ps-sig-l').textContent = person ? 'Υπογραφή *' : 'Σφραγίδα ή υπογραφή *';
         setMode(person ? 'draw' : 'img');
+        $('ps-hint').hidden = type() !== 'somateio';
       });
     });
 
@@ -197,26 +204,29 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
         .finally(function () { btn.disabled = false; btn.textContent = 'ΥΠΟΓΡΑΦΩ'; });
     });
     function fail(m, id) { err.textContent = m; if (id) $(id).focus(); return false; }
+    // «Το Σωματείο Χ», «Ο Σύλλογος Χ», «Η Ένωση Χ», αλλιώς «Το σωματείο «Χ»»
+    function subj(n) {
+      var l = n.toLocaleLowerCase('el-GR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (/^(σωματειο|συνδικατο|εργατικο κεντρο|εργατοϋπαλληλικο|εργατουπαλληλικο)\s/.test(l)) return 'Το ' + n;
+      if (/^(συλλογος)\s/.test(l)) return 'Ο ' + n;
+      if (/^(ενωση|ομοσπονδια|ελμε|επιτροπη|λεσχη)\s/.test(l)) return 'Η ' + n;
+      return 'Το σωματείο «' + n + '»';
+    }
     function done() {
       form.hidden = true; var d = $('ps-done'); d.hidden = false; d.focus();
-      var person = sent.type === 'atomo', m = C.mail, who = sent.name + (sent.role ? ', ' + sent.role : ''), subject, body;
-      if (!person) {
-        $('ps-done-strong').textContent = 'Στείλτε τώρα το ψήφισμα και στη διοίκηση. Ανοίγει έτοιμο μέιλ από το email σας, με όλο το κείμενο, το όνομα του σωματείου και τη σφραγίδα σας. Το διαβάζετε και το στέλνετε.';
-      }
-      if (person) {
-        subject = m.subject;
-        body = m.body.join('\n').replace('{verb}', 'Απαιτώ').replace('{name}', who);
-      } else {
-        subject = sent.name + ' – Ψήφισμα: ' + C.title;
-        body = sent.name.toLocaleUpperCase('el-GR').normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '\nΨΗΦΙΣΜΑ\n\n' + C.title + '\n\n' + C.orgText + '\n\n' + who +
-          (sent.img ? '\n\n' + (sent.type === 'somateio' ? 'Η σφραγίδα του σωματείου' : 'Η σφραγίδα μας') + ': ' + sent.img : '');
-      }
+      // Το μέιλ προς τη διοίκηση μόνο για σωματεία (Ξψκ 10/12)
+      if (sent.type !== 'somateio' || !C.mail.to) { $('ps-mail-wrap').hidden = true; return; }
+      var m = C.mail, who = sent.name + (sent.role ? ', ' + sent.role : '');
+      var subject = sent.name + ' – Ψήφισμα: ' + C.title;
+      var body = sent.name.toLocaleUpperCase('el-GR').normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '\nΨΗΦΙΣΜΑ\n\n' + C.kicker + ': ' + C.title + '\n\n' +
+        C.orgText.replace('{subj}', subj(sent.name)) + '\n\n' + who + (sent.img ? '\n\nΗ σφραγίδα του σωματείου: ' + sent.img : '');
       var q = function (k) { return encodeURIComponent(k); }, LIM = 7000, PASTE = 'Επικολλήστε εδώ το κείμενο (Ctrl+V).';
       function web(base, su, b) { return base + 'to=' + q(m.to) + (m.cc ? '&cc=' + q(m.cc) : '') + '&' + su + '=' + q(subject) + '&body=' + q(b); }
       var gm = web('https://mail.google.com/mail/?view=cm&fs=1&', 'su', body), ol = web('https://outlook.live.com/mail/0/deeplink/compose?', 'subject', body);
       if (gm.length > LIM) gm = web('https://mail.google.com/mail/?view=cm&fs=1&', 'su', PASTE);
       if (ol.length > LIM) ol = web('https://outlook.live.com/mail/0/deeplink/compose?', 'subject', PASTE);
       $('ps-gmail').href = gm; $('ps-outlook').href = ol;
+      $('ps-mail').href = 'mailto:' + m.to + '?' + (m.cc ? 'cc=' + m.cc + '&' : '') + 'subject=' + q(subject) + '&body=' + q(body);
       // Κάθε κουμπί αντιγράφει και το κείμενο, για την περίπτωση που δεν περάσει ολόκληρο
       ['ps-gmail', 'ps-outlook', 'ps-mail'].forEach(function (id) {
         $(id).addEventListener('click', function () {
@@ -229,14 +239,13 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
         box.insertBefore(mb, box.firstChild); mb.className = 'btn btn-red'; mb.textContent = 'Άνοιγμα στο email του κινητού';
         $('ps-gmail').className = 'btn btn-ghost';
       }
-      var href = 'mailto:' + m.to + '?' + (m.cc ? 'cc=' + m.cc + '&' : '') + 'subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      $('ps-mail').href = href;
       $('ps-to').textContent = m.to; $('ps-cc').textContent = m.cc; $('ps-cc-w').hidden = !m.cc; $('ps-subj').textContent = subject;
       $('ps-copy').onclick = function () {
         var b = this; navigator.clipboard.writeText(body).then(function () { b.textContent = 'Αντιγράφηκε!'; });
       };
-      if (!m.to) { $('ps-mail-btns').hidden = true; d.querySelector('.ps-manual').hidden = true; }
     }
+    // Αρχική κατάσταση της φόρμας (προεπιλογή: Σωματείο)
+    form.querySelector('input[name=type]:checked').dispatchEvent(new Event('change'));
   })();
   </script>
 </Base>
