@@ -65,9 +65,12 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
         <h2 class="ps-form-h">Ευχαριστούμε!</h2>
         <p>Η υπογραφή σου καταγράφηκε. Θα φανεί στη λίστα μόλις την ελέγξουμε.</p>
         <div class="ps-mail-wrap" id="ps-mail-wrap">
-        <p class="ps-done-strong">Στείλτε τώρα το ψήφισμα και στη διοίκηση της εταιρείας. Ανοίγει έτοιμο μέιλ από το email σας, με όλο το κείμενο, το όνομα του σωματείου και τη σφραγίδα σας. Το διαβάζετε και το στέλνετε.</p>
+        <p class="ps-done-strong">Στείλτε τώρα το ψήφισμα και στη διοίκηση της εταιρείας, σε δύο βήματα:</p>
+        <p class="ps-stepl"><b>1.</b> Κατεβάστε το ψήφισμα σε PDF, με το όνομα και τη σφραγίδα του σωματείου σας.</p>
+        <button type="button" class="btn btn-red" id="ps-pdf">Κατέβασμα PDF με τη σφραγίδα</button>
+        <p class="ps-stepl"><b>2.</b> Ανοίξτε το έτοιμο μέιλ και επισυνάψτε το PDF που κατεβάσατε (συνδετήρας 📎).</p>
         <div class="ps-mail-btns" id="ps-mail-btns">
-          <a class="btn btn-red" id="ps-gmail" href="#" target="_blank" rel="noopener">Άνοιγμα στο Gmail</a>
+          <a class="btn btn-ghost" id="ps-gmail" href="#" target="_blank" rel="noopener">Άνοιγμα στο Gmail</a>
           <a class="btn btn-ghost" id="ps-outlook" href="#" target="_blank" rel="noopener">Άνοιγμα στο Outlook / Hotmail</a>
           <a class="btn btn-ghost" id="ps-mail" href="#">Άλλο πρόγραμμα email</a>
         </div>
@@ -212,6 +215,62 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
       if (/^(ενωση|ομοσπονδια|ελμε|επιτροπη|λεσχη)\s/.test(l)) return 'Η ' + n;
       return 'Το σωματείο «' + n + '»';
     }
+    // PDF του ψηφίσματος με τη σφραγίδα: σχεδιάζεται σε καμβά Α4 και μπαίνει ως εικόνα σε απλό PDF
+    function wrap(x, text, maxW) {
+      var out = [];
+      text.split('\n').forEach(function (para) {
+        var line = '';
+        para.split(' ').forEach(function (w) {
+          var t = line ? line + ' ' + w : w;
+          if (x.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+        });
+        out.push(line);
+      });
+      return out;
+    }
+    function pdfFromJpeg(jpg, w, h) {
+      var bin = atob(jpg.split(',')[1]), img = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) img[i] = bin.charCodeAt(i);
+      var W = 595.28, H = 841.89, enc = new TextEncoder(), parts = [], len = 0, offs = [];
+      function add(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
+      function obj(n, body) { offs[n] = len; add(n + ' 0 obj\n'); body(); add('\nendobj\n'); }
+      add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      var content = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+      obj(1, function () { add('<< /Type /Catalog /Pages 2 0 R >>'); });
+      obj(2, function () { add('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'); });
+      obj(3, function () { add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'); });
+      obj(4, function () { add('<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>\nstream\n'); add(img); add('\nendstream'); });
+      obj(5, function () { add('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'); });
+      var x = len, xref = 'xref\n0 6\n0000000000 65535 f \n';
+      for (var n = 1; n <= 5; n++) xref += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+      add(xref + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF');
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+    function makePdf() {
+      var W = 1654, H = 2339, M = 150, c = document.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#111'; x.textBaseline = 'top';
+      var y = M, fs = 30, lh = 46;
+      x.font = '800 40px Manrope, sans-serif';
+      wrap(x, C.kicker + ': ' + C.title, W - 2 * M).forEach(function (l) { x.fillText(l, M, y); y += 56; });
+      y += 34; x.font = '400 ' + fs + 'px Manrope, sans-serif';
+      C.orgText.replace('{subj}', subj(sent.name)).split('\n\n').forEach(function (para) {
+        wrap(x, para, W - 2 * M).forEach(function (l) { x.fillText(l, M, y); y += lh; });
+        y += 22;
+      });
+      y += 30; x.font = '800 32px Manrope, sans-serif';
+      x.fillText(sent.name.toLocaleUpperCase('el-GR').normalize('NFD').replace(/[̀-ͯ]/g, ''), M, y); y += 48;
+      if (sent.role) { x.font = '400 28px Manrope, sans-serif'; x.fillText(sent.role, M, y); y += 44; }
+      return new Promise(function (ok) {
+        var im = new Image();
+        im.onload = function () {
+          var room = Math.max(200, H - M + 40 - y - 20), s = Math.min(420 / im.width, room / im.height, 1.6);
+          x.drawImage(im, M, y + 16, im.width * s, im.height * s);
+          ok(pdfFromJpeg(c.toDataURL('image/jpeg', 0.9), W, H));
+        };
+        im.onerror = function () { ok(pdfFromJpeg(c.toDataURL('image/jpeg', 0.9), W, H)); };
+        im.src = sent.sig;
+      });
+    }
     function done() {
       form.hidden = true; var d = $('ps-done'); d.hidden = false; d.focus();
       // Το μέιλ προς τη διοίκηση μόνο για σωματεία (Ξψκ 10/12)
@@ -219,7 +278,7 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
       var m = C.mail, who = sent.name + (sent.role ? ', ' + sent.role : '');
       var subject = sent.name + ' – Ψήφισμα: ' + C.title;
       var body = sent.name.toLocaleUpperCase('el-GR').normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '\nΨΗΦΙΣΜΑ\n\n' + C.kicker + ': ' + C.title + '\n\n' +
-        C.orgText.replace('{subj}', subj(sent.name)) + '\n\n' + who + (sent.img ? '\n\nΗ σφραγίδα του σωματείου: ' + sent.img : '');
+        C.orgText.replace('{subj}', subj(sent.name)) + '\n\n' + who + '\n\nΣυνημμένο: το ψήφισμα σε PDF, με τη σφραγίδα του σωματείου.';
       var q = function (k) { return encodeURIComponent(k); }, LIM = 7000, PASTE = 'Επικολλήστε εδώ το κείμενο (Ctrl+V).';
       function web(base, su, b) { return base + 'to=' + q(m.to) + (m.cc ? '&cc=' + q(m.cc) : '') + '&' + su + '=' + q(subject) + '&body=' + q(b); }
       var gm = web('https://mail.google.com/mail/?view=cm&fs=1&', 'su', body), ol = web('https://outlook.live.com/mail/0/deeplink/compose?', 'subject', body);
@@ -236,9 +295,16 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
       // Στο κινητό πρώτα η εφαρμογή email του κινητού
       if (window.matchMedia('(pointer:coarse)').matches) {
         var box = $('ps-mail-btns'), mb = $('ps-mail');
-        box.insertBefore(mb, box.firstChild); mb.className = 'btn btn-red'; mb.textContent = 'Άνοιγμα στο email του κινητού';
-        $('ps-gmail').className = 'btn btn-ghost';
+        box.insertBefore(mb, box.firstChild); mb.textContent = 'Άνοιγμα στο email του κινητού';
       }
+      $('ps-pdf').onclick = function () {
+        var b = this; b.disabled = true;
+        Promise.all([document.fonts.load('400 30px Manrope'), document.fonts.load('800 30px Manrope')]).catch(function () {}).then(makePdf).then(function (blob) {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = 'Psifisma-Geomeletitiki.pdf'; // λατινικά: κάποιοι browsers χαλάνε τα ελληνικά ονόματα αρχείων
+          document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1500); b.disabled = false; b.textContent = 'Κατέβηκε ✓';
+        });
+      };
       $('ps-to').textContent = m.to; $('ps-cc').textContent = m.cc; $('ps-cc-w').hidden = !m.cc; $('ps-subj').textContent = subject;
       $('ps-copy').onclick = function () {
         var b = this; navigator.clipboard.writeText(body).then(function () { b.textContent = 'Αντιγράφηκε!'; });
