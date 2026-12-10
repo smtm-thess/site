@@ -1,0 +1,194 @@
+---
+// Ψήφισμα με υπογραφές: κείμενο, φόρμα (άτομο, σωματείο, φορέας)
+// με υπογραφή ή σφραγίδα, λίστα με όσους υπέγραψαν, και μετά την υπογραφή έτοιμο
+// μέιλ προς τη διοίκηση από το email του καθενός. Στοιχεία: src/data/psifisma.ts
+import Base from '../../layouts/Base.astro';
+import { psifisma as p } from '../../data/psifisma';
+import { u, abs } from '../../lib/url';
+const url = abs(`/psifisma/${p.slug}/`, Astro.site);
+const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, url });
+---
+<Base title={p.title} description={p.description} active="anakoinoseis">
+  <section class="page-head dark ps-head">
+    <div class="wrap">
+      <span class="lab">{p.kicker}</span>
+      <h1 class="ps-title">{p.title}</h1>
+      <a class="btn btn-red ps-jump" href="#ps-form">Υπόγραψε το ψήφισμα</a>
+    </div>
+  </section>
+
+  <div class="wrap ps-grid">
+    <div class="ps-text">
+      {p.paragraphs.map((t) => <p>{t}</p>)}
+      <h2 class="ps-h">Απαιτούμε</h2>
+      <ul class="ps-demands">{p.demands.map((d) => <li>{d}</li>)}</ul>
+      <p>{p.closing}</p>
+    </div>
+
+    <aside class="ps-side" aria-label="Υπόγραψε το ψήφισμα">
+      <form class="ps-form" id="ps-form" novalidate>
+        <h2 class="ps-form-h">Υπόγραψε το ψήφισμα</h2>
+        <div class="ps-tabs" role="radiogroup" aria-label="Υπογράφεις ως">
+          <label><input type="radio" name="type" value="atomo" checked><span>Άτομο</span></label>
+          <label><input type="radio" name="type" value="somateio"><span>Σωματείο</span></label>
+          <label><input type="radio" name="type" value="foreas"><span>Φορέας</span></label>
+        </div>
+        <div class="field"><label for="ps-name" id="ps-name-l">Ονοματεπώνυμο *</label><input id="ps-name" name="name" required maxlength="140" autocomplete="name"></div>
+        <div class="field"><label for="ps-role" id="ps-role-l">Ιδιότητα (προαιρετικό)</label><input id="ps-role" name="role" maxlength="120" placeholder="π.χ. μηχανικός, μέλος σωματείου"></div>
+        <div class="field"><label for="ps-email">Email *</label><input id="ps-email" name="email" type="email" required maxlength="160" autocomplete="email"><small>Δεν δημοσιεύεται.</small></div>
+        <div class="ps-sig">
+          <div class="ps-sig-top"><span class="ps-sig-l" id="ps-sig-l">Υπογραφή *</span>
+            <div class="ps-sig-mode"><button type="button" data-mode="draw" aria-pressed="true">Σχεδίαση</button><button type="button" data-mode="img" aria-pressed="false">Εικόνα</button></div>
+          </div>
+          <div class="ps-pad" id="ps-pad"><canvas id="ps-canvas" aria-label="Υπόγραψε εδώ με το δάχτυλο ή το ποντίκι"></canvas><span class="ps-pad-hint">Υπόγραψε εδώ</span><button type="button" class="ps-clear" id="ps-clear">Καθαρισμός</button></div>
+          <div class="ps-file" id="ps-file" hidden><label class="ps-upload"><input type="file" id="ps-img" accept="image/png,image/jpeg,image/webp"><span id="ps-up-t">Ανέβασε φωτογραφία της σφραγίδας ή της υπογραφής</span></label><img id="ps-prev" alt="" hidden></div>
+        </div>
+        <label class="ps-consent"><input type="checkbox" id="ps-ok" required><span>Συμφωνώ να δημοσιεύεται το όνομα, η ιδιότητα (αν τη συμπληρώσω) και η υπογραφή ή σφραγίδα μου στο ψήφισμα. Το email δεν δημοσιεύεται. *</span></label>
+        <a class="ps-privacy-link" href="#ps-privacy">Πώς χρησιμοποιούμε τα στοιχεία σου</a>
+        <input type="text" name="website" class="ps-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="ps-err" id="ps-err" role="alert"></p>
+        <button class="btn btn-red ps-submit" type="submit" id="ps-submit">ΥΠΟΓΡΑΦΩ</button>
+      </form>
+
+      <div class="ps-done" id="ps-done" hidden tabindex="-1">
+        <h2 class="ps-form-h">Ευχαριστούμε!</h2>
+        <p>Η υπογραφή σου καταγράφηκε. Θα φανεί στη λίστα μόλις την ελέγξουμε.</p>
+        <p class="ps-done-strong">Στείλε τώρα και εσύ μέιλ στη διοίκηση. Ανοίγει έτοιμο στο δικό σου email, το διαβάζεις και το στέλνεις.</p>
+        <a class="btn btn-red" id="ps-mail" href="#">Στείλε μέιλ στη διοίκηση</a>
+        <div class="ps-share">
+          <span class="lab">Μοίρασέ το</span>
+          <div class="share">
+            <a class="chip" href={`viber://forward?text=${encodeURIComponent(p.title + ' ' + url)}`}>VIBER</a>
+            <a class="chip" href={`https://wa.me/?text=${encodeURIComponent(p.title + ' ' + url)}`} rel="noopener" target="_blank">WHATSAPP</a>
+            <a class="chip" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} rel="noopener" target="_blank">FACEBOOK</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="ps-list-wrap" aria-labelledby="ps-list-h">
+      <h2 class="h2" id="ps-list-h">ΥΠΟΓΡΑΦΟΥΝ</h2>
+      <ol class="ps-list" id="ps-list"></ol>
+      <p class="ps-empty" id="ps-empty">Οι πρώτες υπογραφές φαίνονται εδώ μόλις ελεγχθούν.</p>
+    </section>
+
+    <details class="ps-privacy" id="ps-privacy">
+      <summary>Πώς χρησιμοποιούμε τα στοιχεία σου</summary>
+      <p>Το Σωματείο Μισθωτών Τεχνικών Μακεδονίας κρατά το όνομα, την ιδιότητα, το email και την υπογραφή ή σφραγίδα σου μόνο για αυτό το ψήφισμα, σε φύλλο και φάκελο του Σωματείου στο Google. Δημοσιεύονται το όνομα, η ιδιότητα και η υπογραφή, αφού το συμφωνήσεις. Το email δεν δημοσιεύεται, δεν δίνεται σε κανέναν και δεν μπαίνει σε λίστα ενημέρωσης. Τα στοιχεία σβήνονται {p.keepMonths} μήνες μετά το τέλος του ψηφίσματος. Για να σβηστεί νωρίτερα η υπογραφή σου, γράψε στο <a href="mailto:info@smtm.gr">info@smtm.gr</a>.</p>
+    </details>
+  </div>
+
+  <script is:inline define:vars={{ cfgJson: cfg }}>
+  (function () {
+    var C = JSON.parse(cfgJson);
+    var $ = function (id) { return document.getElementById(id); };
+    var form = $('ps-form'), err = $('ps-err');
+    var TYPE_LABEL = { atomo: '', somateio: 'Σωματείο', foreas: 'Φορέας' };
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    // Λίστα με όσους υπογράφουν (χωρίς αριθμό και στόχο: Ξψκ 10/12)
+    function render(d) {
+      var items = d.items || [];
+      $('ps-empty').hidden = items.length > 0;
+      $('ps-list').innerHTML = items.map(function (it) {
+        return '<li class="ps-item ' + (it.type === 'atomo' ? 'is-p' : 'is-o') + '">' +
+          (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="lazy">' : '<span class="ps-noimg"></span>') +
+          '<b>' + esc(it.name) + '</b>' +
+          (it.role ? '<span class="ps-role">' + esc(it.role) + '</span>' : '') +
+          (TYPE_LABEL[it.type] ? '<span class="ps-type">' + TYPE_LABEL[it.type] + '</span>' : '') + '</li>';
+      }).join('');
+    }
+    if (C.endpoint) fetch(C.endpoint + '?action=list&slug=' + C.slug).then(function (r) { return r.json(); }).then(render).catch(function () {});
+    else render({});
+
+    // Άτομο / σωματείο / φορέας
+    function type() { return form.querySelector('input[name=type]:checked').value; }
+    form.querySelectorAll('input[name=type]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var person = type() === 'atomo';
+        $('ps-name-l').textContent = person ? 'Ονοματεπώνυμο *' : (type() === 'somateio' ? 'Όνομα σωματείου *' : 'Όνομα φορέα *');
+        $('ps-role-l').textContent = person ? 'Ιδιότητα (προαιρετικό)' : 'Πόλη ή κλάδος (προαιρετικό)';
+        $('ps-role').placeholder = person ? 'π.χ. μηχανικός, μέλος σωματείου' : 'π.χ. Θεσσαλονίκη, οικοδόμοι';
+        $('ps-sig-l').textContent = person ? 'Υπογραφή *' : 'Σφραγίδα ή υπογραφή *';
+        setMode(person ? 'draw' : 'img');
+      });
+    });
+
+    // Υπογραφή: σχεδίαση ή εικόνα
+    var mode = 'draw', cv = $('ps-canvas'), ctx = cv.getContext('2d'), drawn = false, imgData = '';
+    function size() {
+      var r = cv.parentNode.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+      cv.width = r.width * k; cv.height = r.height * k; ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#151515'; drawn = false; $('ps-pad').classList.remove('has');
+    }
+    size(); window.addEventListener('resize', function () { if (!drawn) size(); });
+    var down = false, last;
+    function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    cv.addEventListener('pointerdown', function (e) { down = true; last = pt(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+    cv.addEventListener('pointermove', function (e) {
+      if (!down) return; var q = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); last = q;
+      drawn = true; $('ps-pad').classList.add('has');
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { cv.addEventListener(ev, function () { down = false; }); });
+    $('ps-clear').addEventListener('click', size);
+    function setMode(m) {
+      mode = m; $('ps-pad').hidden = m !== 'draw'; $('ps-file').hidden = m !== 'img';
+      form.querySelectorAll('.ps-sig-mode button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+      if (m === 'draw') size();
+    }
+    form.querySelectorAll('.ps-sig-mode button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+    // Η εικόνα μικραίνει στο κινητό πριν φύγει (ως 600 px)
+    $('ps-img').addEventListener('change', function () {
+      var f = this.files[0]; imgData = ''; if (!f) return;
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        imgData = c.toDataURL('image/jpeg', 0.85); $('ps-prev').src = imgData; $('ps-prev').hidden = false; $('ps-up-t').textContent = 'Άλλαξε εικόνα';
+      };
+      im.src = URL.createObjectURL(f);
+    });
+    // Η υπογραφή κόβεται στο σχέδιο, σε διαφανές PNG
+    function sigData() {
+      if (mode === 'img') return imgData;
+      if (!drawn) return '';
+      var w = cv.width, h = cv.height, d = ctx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      var pad = 8, c = document.createElement('canvas'), cw = x1 - x0 + pad * 2, ch = y1 - y0 + pad * 2, s = Math.min(1, 600 / cw);
+      c.width = Math.round(cw * s); c.height = Math.round(ch * s);
+      c.getContext('2d').drawImage(cv, x0 - pad, y0 - pad, cw, ch, 0, 0, c.width, c.height);
+      return c.toDataURL('image/png');
+    }
+
+    // Αποστολή
+    var sent = null;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); err.textContent = '';
+      var name = $('ps-name').value.trim(), email = $('ps-email').value.trim(), sig = sigData();
+      if (!name) return fail('Γράψε το όνομα.', 'ps-name');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Γράψε ένα σωστό email.', 'ps-email');
+      if (!sig) return fail(type() === 'atomo' ? 'Υπόγραψε στο πλαίσιο ή ανέβασε εικόνα.' : 'Ανέβασε τη σφραγίδα ή υπόγραψε στο πλαίσιο.');
+      if (!$('ps-ok').checked) return fail('Για να υπογράψεις, τσέκαρε ότι συμφωνείς.', 'ps-ok');
+      if (!C.endpoint) return fail('Η συλλογή υπογραφών δεν έχει ανοίξει ακόμα.');
+      var btn = $('ps-submit'); btn.disabled = true; btn.textContent = 'ΣΤΕΛΝΕΤΑΙ…';
+      var data = { action: 'sign', slug: C.slug, type: type(), name: name, role: $('ps-role').value.trim(), email: email, sig: sig, hp: form.website.value };
+      fetch(C.endpoint, { method: 'POST', body: JSON.stringify(data) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { if (!res.ok) throw new Error(res.error || 'x'); sent = data; done(); })
+        .catch(function () { fail('Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο ή γράψε μας στο info@smtm.gr.'); })
+        .finally(function () { btn.disabled = false; btn.textContent = 'ΥΠΟΓΡΑΦΩ'; });
+    });
+    function fail(m, id) { err.textContent = m; if (id) $(id).focus(); return false; }
+    function done() {
+      form.hidden = true; var d = $('ps-done'); d.hidden = false; d.focus();
+      var person = sent.type === 'atomo', m = C.mail;
+      var body = m.body.join('\n').replace('{verb}', person ? 'Απαιτώ' : 'Απαιτούμε').replace('{name}', sent.name + (sent.role ? ', ' + sent.role : ''));
+      var href = 'mailto:' + encodeURIComponent(m.to).replace('%40', '@') + '?' + (m.cc ? 'cc=' + encodeURIComponent(m.cc) + '&' : '') +
+        'subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(body);
+      $('ps-mail').href = href;
+      if (!m.to) $('ps-mail').hidden = true;
+    }
+  })();
+  </script>
+</Base>
