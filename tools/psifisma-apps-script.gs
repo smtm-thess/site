@@ -31,6 +31,19 @@ function setup() {
   DriveApp.getRootFolder(); // ζητά την άδεια για το Drive
 }
 
+// Οι γραμμές με υπογραφή: όσες έχουν ώρα στη στήλη B. Τα κουτάκια μόνα τους δεν μετράνε.
+function rows_(sh) {
+  var n = sh.getMaxRows() - 1;
+  return n > 0 ? sh.getRange(2, 1, n, HEAD.length).getValues() : [];
+}
+
+// Η πρώτη κενή γραμμή (χωρίς ώρα), αλλιώς μία καινούργια στο τέλος
+function nextRow_(sh, rows) {
+  for (var i = 0; i < rows.length; i++) if (rows[i][1] === '' || rows[i][1] === null) return i + 2;
+  sh.insertRowAfter(sh.getMaxRows());
+  return sh.getMaxRows();
+}
+
 function folder_() {
   var it = DriveApp.getFoldersByName(FOLDER);
   return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER);
@@ -46,9 +59,8 @@ function doGet(e) {
   var key = 'list:' + slug, cache = CacheService.getScriptCache(), hit = cache.get(key);
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
   var sh = SpreadsheetApp.getActive().getSheetByName(SHEET), items = [];
-  var rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues() : [];
-  rows.forEach(function (r) {
-    if (r[0] !== true) return;
+  rows_(sh).forEach(function (r) {
+    if (r[0] !== true || r[1] === '') return;
     if (slug && r[2] !== slug) return;
     items.push({ type: TYPE_KEY[r[3]] || 'atomo', name: String(r[4]), role: String(r[5]), img: String(r[7]) });
   });
@@ -78,19 +90,17 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var sh = SpreadsheetApp.getActive().getSheetByName(SHEET);
+    var rows = rows_(sh);
     // ίδιο email στο ίδιο ψήφισμα: δεν γράφεται δεύτερη φορά
-    if (sh.getLastRow() > 1) {
-      var prev = sh.getRange(2, 3, sh.getLastRow() - 1, 5).getValues();
-      var imgs = sh.getRange(2, 8, sh.getLastRow() - 1, 1).getValues();
-      for (var i = 0; i < prev.length; i++) if (prev[i][0] === slug && String(prev[i][4]).toLowerCase() === email) return out_({ ok: true, dup: true, img: String(imgs[i][0]) });
-    }
+    for (var i = 0; i < rows.length; i++) if (rows[i][2] === slug && String(rows[i][6]).toLowerCase() === email) return out_({ ok: true, dup: true, img: String(rows[i][7]) });
     var ext = m[1] === 'png' ? 'png' : 'jpg';
     var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], slug + '-' + Date.now() + '.' + ext);
     var file = folder_().createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     var img = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w600';
-    sh.appendRow([false, new Date(), slug, TYPES[type], name, role, email, img, file.getUrl()]);
-    sh.getRange(sh.getLastRow(), 1).insertCheckboxes();
+    var row = nextRow_(sh, rows);
+    sh.getRange(row, 1).insertCheckboxes();
+    sh.getRange(row, 1, 1, HEAD.length).setValues([[false, new Date(), slug, TYPES[type], name, role, email, img, file.getUrl()]]);
   } finally {
     lock.releaseLock();
   }

@@ -633,3 +633,4 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 .ps-mail-wrap[hidden]{display:none}
 .ps-stepl{font-size:15px;line-height:1.45}
 .ps-done button.btn{justify-content:center;font-size:15px}
+.ps-dup{font-weight:700;color:var(--red)}.ps-dup[hidden]{display:none}

@@ -64,6 +64,7 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
       <div class="ps-done" id="ps-done" hidden tabindex="-1">
         <h2 class="ps-form-h">Ευχαριστούμε!</h2>
         <p>Η υπογραφή σου καταγράφηκε. Θα φανεί στη λίστα μόλις την ελέγξουμε.</p>
+        <p class="ps-dup" id="ps-dup" hidden>Με αυτό το email έχει ήδη γίνει υπογραφή, οπότε κρατήσαμε την πρώτη.</p>
         <div class="ps-mail-wrap" id="ps-mail-wrap">
         <p class="ps-done-strong">Στείλτε τώρα το ψήφισμα και στη διοίκηση της εταιρείας, σε δύο βήματα:</p>
         <p class="ps-stepl"><b>1.</b> Κατεβάστε το ψήφισμα σε PDF, με το όνομα και τη σφραγίδα του σωματείου σας.</p>
@@ -202,7 +203,7 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
       var data = { action: 'sign', slug: C.slug, type: type(), name: name, role: $('ps-role').value.trim(), email: email, sig: sig, hp: form.website.value };
       fetch(C.endpoint, { method: 'POST', body: JSON.stringify(data) })
         .then(function (r) { return r.json(); })
-        .then(function (res) { if (!res.ok) throw new Error(res.error || 'x'); sent = data; sent.img = res.img || ''; done(); })
+        .then(function (res) { if (!res.ok) throw new Error(res.error || 'x'); sent = data; sent.img = res.img || ''; $('ps-dup').hidden = !res.dup; done(); })
         .catch(function () { fail('Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο ή γράψε μας στο info@smtm.gr.'); })
         .finally(function () { btn.disabled = false; btn.textContent = 'ΥΠΟΓΡΑΦΩ'; });
     });
