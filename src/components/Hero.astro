@@ -16,26 +16,68 @@ const t = h.mode === 'text' ? h.text : undefined;
 const photo = t?.data.photos[t.data.homePhoto] ?? t?.data.photos[0];
 ---
 {h.mode === 'agonas' ? (
-  <section class="strike" aria-labelledby="strike-title">
+  <>
+  {agonas.poster && (
+    <div class="poster-intro" id="poster-intro" hidden aria-hidden="true">
+      <img src={u(agonas.poster.img)} alt="" width="1122" height="1587" decoding="sync" fetchpriority="high" />
+    </div>
+  )}
+  {agonas.poster && (
+    <script is:inline>
+      // Η αφίσα ανοίγει πρώτη, μία φορά σε κάθε επίσκεψη, και φεύγει προς τα έξω.
+      // Κλικ ή Esc την κλείνει νωρίτερα.
+      (function () {
+        var el = document.getElementById('poster-intro');
+        try { if (sessionStorage.getItem('poster-seen')) return; sessionStorage.setItem('poster-seen', '1'); } catch (e) {}
+        el.hidden = false;
+        document.documentElement.classList.add('intro-on');
+        var gone = false;
+        function out() {
+          if (gone) return; gone = true;
+          el.classList.add('out');
+          document.documentElement.classList.remove('intro-on');
+          setTimeout(function () { el.remove(); }, 900);
+        }
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(out, still ? 1800 : 2600);
+        el.addEventListener('click', out);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') out(); });
+        window.addEventListener('wheel', out, { once: true, passive: true });
+        window.addEventListener('touchmove', out, { once: true, passive: true });
+      })();
+    </script>
+  )}
+  <section class={agonas.dark ? 'strike dark' : 'strike'} aria-labelledby="strike-title">
     <div class="wrap">
       <div class="strike-top">
         <p class="kicker">{agonas.kicker}</p>
         <p class="count" data-count={agonas.countTo}></p>
       </div>
-      <h1 class="mega" id="strike-title" aria-label={agonas.title}>{[...agonas.title].map((ch, i) => <span class="ltr" aria-hidden="true" style={`--i:${i}`}><span>{ch}</span></span>)}</h1>
-      <p class="date-line">{agonas.dateLine}</p>
+      {agonas.titleLines ? (
+        <h1 class="mega mega-lines" id="strike-title" aria-label={agonas.title}>
+          {agonas.titleLines.map((ln, j) => (
+            <span class="mline" aria-hidden="true">{[...ln].map((ch, i) => ch === ' ' ? ' ' : <span class="ltr" style={`--i:${i + j * 6}`}><span>{ch}</span></span>)}</span>
+          ))}
+        </h1>
+      ) : (
+        <h1 class="mega" id="strike-title" aria-label={agonas.title}>{[...agonas.title].map((ch, i) => <span class="ltr" aria-hidden="true" style={`--i:${i}`}><span>{ch}</span></span>)}</h1>
+      )}
+      {agonas.sub && <p class="strike-sub">{agonas.sub}</p>}
+      <p class="date-line">{agonas.dateLine}{agonas.dateRed && <> <span class="red-t">{agonas.dateRed}</span></>}</p>
       <div class="facts">
         {agonas.facts.map((f) => <div><span class="lab">{f.label}</span><p>{f.text}</p></div>)}
       </div>
       {call && (
         <div class="btn-row">
           <a class="btn btn-paper" href={textHref(call)}>Διάβασε την ανακοίνωση</a>
+          {agonas.poster && <a class="btn btn-line" href={u(agonas.poster.pdf)} download>Η αφίσα σε PDF</a>}
           {call.data.video && <a class="btn btn-line" href={`${textHref(call)}#video`}>Το βίντεο</a>}
-          {call.data.pdf && <a class="btn btn-line" href={u(call.data.pdf)} download>PDF για μοίρασμα</a>}
+          {!agonas.poster && call.data.pdf && <a class="btn btn-line" href={u(call.data.pdf)} download>PDF για μοίρασμα</a>}
         </div>
       )}
     </div>
   </section>
+  </>
 ) : t && photo ? (
   <section class="photo-hero" aria-labelledby="lead-title">
     <a class="ph-img" href={textHref(t)} tabindex="-1" aria-hidden="true">

@@ -75,6 +75,34 @@ button{font:inherit;color:inherit}
 .facts .lab{color:var(--ink);margin-bottom:6px}
 .facts p{font-family:var(--display);font-weight:800;font-size:clamp(22px,2.5vw,30px);line-height:1.08}
 .strike .btn-row{margin-top:34px}
+/* μαύρο μπλοκ αγώνα, στα χρώματα της αφίσας */
+.strike.dark{background:var(--ink)}
+.strike.dark .kicker{color:var(--paper)}
+.strike.dark .count{color:var(--red)}
+.strike.dark .date-line{color:var(--paper)}
+.strike.dark .red-t,.strike.dark .mline:last-child{color:var(--red)}
+.strike.dark .facts{border-top-color:var(--red)}
+.strike.dark .facts .lab{color:var(--red)}
+.strike.dark .btn-line:hover{color:var(--ink)}
+.strike.dark :focus-visible{outline-color:var(--red)}
+.mega-lines{font-size:15.4cqi;line-height:.86}
+.mega-lines .mline{display:block;white-space:nowrap}
+.strike-sub{margin:.5em 0 0;font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6cqi,44px);line-height:1;color:var(--paper);text-wrap:balance}
+.strike.dark .date-line{font-size:9.5cqi;margin-top:.45em}
+/* η αφίσα που ανοίγει πρώτη στην αρχική και φεύγει προς τα έξω */
+.poster-intro{position:fixed;inset:0;z-index:200;background:#151515;display:grid;place-items:center;padding:3vh 3vw;cursor:pointer}
+.poster-intro img{max-height:94vh;max-width:94vw;width:auto;height:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.poster-intro[hidden]{display:none}
+html.intro-on{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .poster-intro img{animation:poster-in .7s cubic-bezier(.2,.85,.25,1) both}
+  .poster-intro.out{animation:intro-bg .85s ease-in forwards}
+  .poster-intro.out img{animation:poster-out .85s cubic-bezier(.6,0,.8,.4) forwards}
+}
+@media (prefers-reduced-motion:reduce){.poster-intro.out{opacity:0;transition:opacity .4s!important}}
+@keyframes poster-in{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes poster-out{to{transform:scale(1.9) translateY(-8%);opacity:0}}
+@keyframes intro-bg{60%{opacity:1}to{opacity:0;visibility:hidden}}
 
 /* generic bands */
 .band .wrap{padding-block:72px}
