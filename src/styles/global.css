@@ -616,3 +616,4 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 .ps-upload:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .ps-jump{display:none}
 @media (max-width:1000px){.ps-jump{display:inline-flex;margin-top:22px}.ps-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.ps-item img,.ps-noimg{height:80px}.ps-item.is-o img{height:96px}}
+.ps-cta{margin:26px 0 30px}.a-body .ps-cta a{color:var(--paper);text-decoration:none}

@@ -69,6 +69,7 @@ const photo = t?.data.photos[t.data.homePhoto] ?? t?.data.photos[0];
       </div>
       {call && (
         <div class="btn-row">
+          {agonas.psifisma && <a class="btn btn-red" href={u(agonas.psifisma)}>Υπόγραψε το ψήφισμα</a>}
           <a class="btn btn-paper" href={textHref(call)}>Διάβασε την ανακοίνωση</a>
           {agonas.poster && <a class="btn btn-line" href={u(agonas.poster.pdf)} download>Η αφίσα σε PDF</a>}
           {call.data.video && <a class="btn btn-line" href={`${textHref(call)}#video`}>Το βίντεο</a>}

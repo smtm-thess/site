@@ -19,6 +19,7 @@ export const agonas: {
   facts: { label: string; text: string }[];
   text: string;
   poster?: { img: string; pdf: string; alt: string };
+  psifisma?: string;   // σελίδα ψηφίσματος: κόκκινο κουμπί «Υπόγραψε το ψήφισμα»
 } = {
   until: '2026-12-14',
   countTo: '2026-12-14',          // η μέρα της αντίστροφης μέτρησης
@@ -34,6 +35,7 @@ export const agonas: {
     { label: 'Καμία άλλη απόλυση στον όμιλο', text: 'Ούτε στα έργα του Ταμείου Ανάκαμψης, ούτε στα επόμενα! Τέλος στην ομηρία των μηνιαίων συμβάσεων, αορίστου χρόνου για όλους!' },
     { label: 'Συλλογική Σύμβαση', text: 'Με 7ωρο–5ήμερο–35ωρο και αυξήσεις στους μισθούς!' },
   ],
+  psifisma: '/psifisma/geomeletitiki/',
   text: '2026-12-07-na-parthei-piso-i-apolysi', // η ανακοίνωση (όνομα αρχείου χωρίς .md)
   poster: {
     img: '/img/afisa-2026-12-14.jpg',
