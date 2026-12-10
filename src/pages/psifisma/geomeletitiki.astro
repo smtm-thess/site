@@ -125,7 +125,10 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
           (TYPE_LABEL[it.type] ? '<span class="ps-type">' + TYPE_LABEL[it.type] + '</span>' : '') + '</li>';
       }).join('');
     }
-    if (C.endpoint) fetch(C.endpoint + '?action=list&slug=' + C.slug).then(function (r) { return r.json(); }).then(render).catch(function () {});
+    var BLOCKED = 'Η υπογραφή δεν μπορεί να σταλεί από αυτόν τον browser. Συνήθως φταίει κάποια επέκταση που κόβει διαφημίσεις ή προστατεύει το απόρρητο. Απενεργοποίησέ την για το smtm.gr ή άνοιξε τη σελίδα από άλλο browser ή από το κινητό. Αν δεν γίνεται, στείλτε μας το όνομα και τη σφραγίδα στο info@smtm.gr.';
+    // Αν ο browser κόβει τη σύνδεση με το Google (π.χ. επέκταση), το λέμε πριν συμπληρώσει τη φόρμα
+    if (C.endpoint) fetch(C.endpoint + '?action=list&slug=' + C.slug).then(function (r) { return r.json(); }).then(render)
+      .catch(function () { err.textContent = BLOCKED; });
     else render({});
 
     // Άτομο / σωματείο / φορέας
@@ -203,8 +206,8 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: { to: p.mail.to, cc: p.
       var data = { action: 'sign', slug: C.slug, type: type(), name: name, role: $('ps-role').value.trim(), email: email, sig: sig, hp: form.website.value };
       fetch(C.endpoint, { method: 'POST', body: JSON.stringify(data) })
         .then(function (r) { return r.json(); })
-        .then(function (res) { if (!res.ok) throw new Error(res.error || 'x'); sent = data; sent.img = res.img || ''; $('ps-dup').hidden = !res.dup; done(); })
-        .catch(function () { fail('Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο ή γράψε μας στο info@smtm.gr.'); })
+        .then(function (res) { if (!res.ok) throw new Error('server'); sent = data; sent.img = res.img || ''; $('ps-dup').hidden = !res.dup; done(); })
+        .catch(function (e) { fail(e && e.message === 'server' ? 'Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο ή γράψε μας στο info@smtm.gr.' : BLOCKED); })
         .finally(function () { btn.disabled = false; btn.textContent = 'ΥΠΟΓΡΑΦΩ'; });
     });
     function fail(m, id) { err.textContent = m; if (id) $(id).focus(); return false; }
