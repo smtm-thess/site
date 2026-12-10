@@ -61,7 +61,12 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
         <h2 class="ps-form-h">Ευχαριστούμε!</h2>
         <p>Η υπογραφή σου καταγράφηκε. Θα φανεί στη λίστα μόλις την ελέγξουμε.</p>
         <p class="ps-done-strong" id="ps-done-strong">Στείλε τώρα και εσύ μέιλ στη διοίκηση. Ανοίγει έτοιμο στο δικό σου email, το διαβάζεις και το στέλνεις.</p>
-        <a class="btn btn-red" id="ps-mail" href="#">Στείλε μέιλ στη διοίκηση</a>
+        <div class="ps-mail-btns" id="ps-mail-btns">
+          <a class="btn btn-red" id="ps-gmail" href="#" target="_blank" rel="noopener">Άνοιγμα στο Gmail</a>
+          <a class="btn btn-ghost" id="ps-outlook" href="#" target="_blank" rel="noopener">Άνοιγμα στο Outlook / Hotmail</a>
+          <a class="btn btn-ghost" id="ps-mail" href="#">Άλλο πρόγραμμα email</a>
+        </div>
+        <p class="ps-pasted" id="ps-pasted" hidden>Το κείμενο αντιγράφηκε. Αν το μέιλ ανοίξει χωρίς κείμενο, πάτα μέσα στο σώμα του Ctrl+V (ή κράτα πατημένο και Επικόλληση).</p>
         <details class="ps-manual">
           <summary>Δεν άνοιξε το email σου;</summary>
           <p>Στείλε το κείμενο από όπου στέλνεις συνήθως. Προς: <b id="ps-to"></b><span id="ps-cc-w">, κοινοποίηση: <b id="ps-cc"></b></span>. Θέμα: <b id="ps-subj"></b></p>
@@ -197,7 +202,6 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
       var person = sent.type === 'atomo', m = C.mail, who = sent.name + (sent.role ? ', ' + sent.role : ''), subject, body;
       if (!person) {
         $('ps-done-strong').textContent = 'Στείλτε τώρα το ψήφισμα και στη διοίκηση. Ανοίγει έτοιμο μέιλ από το email σας, με όλο το κείμενο, το όνομα του σωματείου και τη σφραγίδα σας. Το διαβάζετε και το στέλνετε.';
-        $('ps-mail').textContent = 'Στείλτε το ψήφισμα στη διοίκηση';
       }
       if (person) {
         subject = m.subject;
@@ -207,13 +211,31 @@ const cfg = JSON.stringify({ endpoint: p.endpoint, mail: p.mail, slug: p.slug, u
         body = sent.name.toLocaleUpperCase('el-GR').normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '\nΨΗΦΙΣΜΑ\n\n' + C.title + '\n\n' + C.orgText + '\n\n' + who +
           (sent.img ? '\n\n' + (sent.type === 'somateio' ? 'Η σφραγίδα του σωματείου' : 'Η σφραγίδα μας') + ': ' + sent.img : '');
       }
+      var q = function (k) { return encodeURIComponent(k); }, LIM = 7000, PASTE = 'Επικολλήστε εδώ το κείμενο (Ctrl+V).';
+      function web(base, su, b) { return base + 'to=' + q(m.to) + (m.cc ? '&cc=' + q(m.cc) : '') + '&' + su + '=' + q(subject) + '&body=' + q(b); }
+      var gm = web('https://mail.google.com/mail/?view=cm&fs=1&', 'su', body), ol = web('https://outlook.live.com/mail/0/deeplink/compose?', 'subject', body);
+      if (gm.length > LIM) gm = web('https://mail.google.com/mail/?view=cm&fs=1&', 'su', PASTE);
+      if (ol.length > LIM) ol = web('https://outlook.live.com/mail/0/deeplink/compose?', 'subject', PASTE);
+      $('ps-gmail').href = gm; $('ps-outlook').href = ol;
+      // Κάθε κουμπί αντιγράφει και το κείμενο, για την περίπτωση που δεν περάσει ολόκληρο
+      ['ps-gmail', 'ps-outlook', 'ps-mail'].forEach(function (id) {
+        $(id).addEventListener('click', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(body).then(function () { $('ps-pasted').hidden = false; }).catch(function () {});
+        });
+      });
+      // Στο κινητό πρώτα η εφαρμογή email του κινητού
+      if (window.matchMedia('(pointer:coarse)').matches) {
+        var box = $('ps-mail-btns'), mb = $('ps-mail');
+        box.insertBefore(mb, box.firstChild); mb.className = 'btn btn-red'; mb.textContent = 'Άνοιγμα στο email του κινητού';
+        $('ps-gmail').className = 'btn btn-ghost';
+      }
       var href = 'mailto:' + m.to + '?' + (m.cc ? 'cc=' + m.cc + '&' : '') + 'subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
       $('ps-mail').href = href;
       $('ps-to').textContent = m.to; $('ps-cc').textContent = m.cc; $('ps-cc-w').hidden = !m.cc; $('ps-subj').textContent = subject;
       $('ps-copy').onclick = function () {
         var b = this; navigator.clipboard.writeText(body).then(function () { b.textContent = 'Αντιγράφηκε!'; });
       };
-      if (!m.to) { $('ps-mail').hidden = true; d.querySelector('.ps-manual').hidden = true; }
+      if (!m.to) { $('ps-mail-btns').hidden = true; d.querySelector('.ps-manual').hidden = true; }
     }
   })();
   </script>

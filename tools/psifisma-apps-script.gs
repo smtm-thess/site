@@ -24,7 +24,8 @@ function setup() {
   var sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET, 0);
   sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
   sh.setFrozenRows(1);
-  sh.getRange('A2:A').insertCheckboxes();
+  // Τα κουτάκια «Δημοσίευση» μπαίνουν μόνο στις γραμμές με υπογραφή (doPost). Κουτάκια σε
+  // όλη τη στήλη κάνουν το φύλλο να φαίνεται γεμάτο και οι υπογραφές πάνε στη γραμμή 1001.
   sh.setColumnWidth(5, 220); sh.setColumnWidth(7, 220);
   folder_();
   DriveApp.getRootFolder(); // ζητά την άδεια για το Drive
