@@ -648,3 +648,5 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 .dk-facts dt{font-weight:800;margin:0}
 .dk-facts dd{margin:0}
 @media (max-width:600px){.dk-facts>div{grid-template-columns:1fr}}
+/* Κλείσιμο κειμένου ενότητας: σημείωμα για τα επόμενα κείμενα */
+.a-body .dk-next{margin-top:2.2em;padding-top:16px;border-top:1px solid var(--rule);font-weight:700;color:var(--ink-2)}
