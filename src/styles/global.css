@@ -650,3 +650,6 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 @media (max-width:600px){.dk-facts>div{grid-template-columns:1fr}}
 /* Κλείσιμο κειμένου ενότητας: σημείωμα για τα επόμενα κείμενα */
 .a-body .dk-next{margin-top:2.2em;padding-top:16px;border-top:1px solid var(--rule);font-weight:700;color:var(--ink-2)}
+/* Παράδειγμα μέσα στο κείμενο: αχνό συννεφάκι με ουρά προς τα πάνω */
+.a-body .dk-eg{position:relative;max-width:56ch;margin:16px 0 1.3em;padding:15px 20px 16px;background:var(--paper-2);border-radius:18px;color:var(--ink-text)}
+.a-body .dk-eg::before{content:"";position:absolute;left:30px;top:-11px;border:12px solid transparent;border-top:0;border-bottom-color:var(--paper-2)}
