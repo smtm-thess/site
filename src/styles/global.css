@@ -675,3 +675,6 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
   .dk-bar{padding:8px 8px 9px;font-size:12.5px}
   .dk-bar b{font-size:16.5px}
 }
+.dk-calc .dk-calc-go{justify-self:start}
+.dk-calc-out.flash b{animation:dk-flash .9s ease-out}
+@keyframes dk-flash{0%{background:rgba(204,42,30,.18)}100%{background:transparent}}
