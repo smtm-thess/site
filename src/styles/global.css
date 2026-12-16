@@ -634,3 +634,17 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 .ps-stepl{font-size:15px;line-height:1.45}
 .ps-done button.btn{justify-content:center;font-size:15px}
 .ps-dup{font-weight:700;color:var(--red)}.ps-dup[hidden]{display:none}
+/* υπολογιστής δώρου */
+.dk-calc{margin:28px 0;padding:22px;border:2px solid var(--ink);background:var(--paper);display:grid;gap:14px}
+.dk-calc[hidden]{display:none}
+.dk-calc-h{font-weight:800;font-size:18px;text-transform:uppercase;margin:0}
+.dk-calc label{display:grid;gap:6px;font-size:15px;font-weight:600}
+.dk-calc input,.dk-calc select{font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--ink);background:#fff;max-width:260px;border-radius:0}
+.dk-calc-out{margin:0;font-size:18px}
+.dk-calc-out b{font-size:30px;color:var(--red);display:block}
+/* «Τι ισχύει»: ζευγάρια ερώτησης και απάντησης */
+.dk-facts{margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
+.dk-facts>div{display:grid;grid-template-columns:11em 1fr;gap:6px 22px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.18)}
+.dk-facts dt{font-weight:800;margin:0}
+.dk-facts dd{margin:0}
+@media (max-width:600px){.dk-facts>div{grid-template-columns:1fr}}
