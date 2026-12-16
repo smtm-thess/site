@@ -41,6 +41,17 @@ sources:
 
 <h2>ΤΙ ΙΣΧΥΕΙ</h2>
 
+<figure class="dk-year">
+<p class="dk-year-h">Πώς πληρώνεται η χρονιά</p>
+<div class="dk-year-grid"><span class="dk-m" data-s="Ι">Ιαν</span><span class="dk-m" data-s="Φ">Φεβ</span><span class="dk-m" data-s="Μ">Μάρ</span><span class="dk-m" data-s="Α">Απρ</span><span class="dk-m dk-m-cut" data-s="Μ">Μάη</span><span class="dk-m" data-s="Ι">Ιούν</span><span class="dk-m" data-s="Ι">Ιούλ</span><span class="dk-m" data-s="Α">Αύγ</span><span class="dk-m" data-s="Σ">Σεπ</span><span class="dk-m" data-s="Ο">Οκτ</span><span class="dk-m" data-s="Ν">Νοέ</span><span class="dk-m" data-s="Δ">Δεκ</span>
+<div class="dk-bar dk-bar-p"><b>Δώρο Πάσχα</b><span>μισός μισθός</span><span>ως τη Μεγάλη Τετάρτη</span></div>
+<div class="dk-bar dk-bar-x"><b>Δώρο Χριστουγέννων</b><span>ένας μισθός</span><span>ως τις 21/12</span></div>
+<div class="dk-bar dk-bar-a"><b>Επίδομα άδειας</b><span>ως μισός μισθός, όταν παίρνουμε την ετήσια άδεια</span></div>
+</div>
+<p class="dk-year-sum">12 μισθοί + ½ + 1 + ½ = <b>14 μηνιάτικα</b></p>
+<figcaption>Τους τέσσερις πρώτους μήνες τους πληρώνει το δώρο του Πάσχα, γι' αυτό το δώρο Χριστουγέννων μετράει από 1/5. Η Μεγάλη Τετάρτη αλλάζει κάθε χρόνο, η περίοδος από 1/1 ως 30/4 μένει ίδια.</figcaption>
+</figure>
+
 <dl class="dk-facts">
 <div><dt>Ποιος το παίρνει</dt><dd>Κάθε μισθωτός του ιδιωτικού τομέα, αορίστου ή ορισμένου χρόνου, ακόμα και με μηνιαίες συμβάσεις, με πλήρη ή μερική απασχόληση.</dd></div>
 <div><dt>Πόσο</dt><dd>Ένας μηνιαίος μισθός ή 25 ημερομίσθια, και πάνω τους 4,17% για την αναλογία του επιδόματος άδειας. Με 1.500&nbsp;€ μικτά βγαίνει 1.562,50&nbsp;€, με τον κατώτατο των 920&nbsp;€ βγαίνει 958,33&nbsp;€.</dd></div>
