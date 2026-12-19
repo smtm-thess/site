@@ -63,16 +63,19 @@ sources:
 <div class="dk-calc" id="dk-calc" hidden>
 <p class="dk-calc-h">Υπολόγισε το δώρο σου</p>
 <label>Πληρώνεσαι με<select id="dk-calc-t"><option value="m">μηνιαίο μισθό</option><option value="d">ημερομίσθιο</option></select></label>
-<label><span id="dk-calc-ml">Μηνιαίος μισθός, μικτά (€)</span><input id="dk-calc-m" type="text" inputmode="decimal" autocomplete="off" placeholder="π.χ. 1.200"></label>
+<label>Το ποσό που θα γράψεις είναι<select id="dk-calc-n"><option value="g">μικτό</option><option value="n">καθαρό</option></select></label>
+<label><span id="dk-calc-ml">Μηνιαίος μισθός, μικτός (€)</span><input id="dk-calc-m" type="text" inputmode="decimal" autocomplete="off" placeholder="π.χ. 1.200"></label>
 <label>Πρώτη μέρα στη δουλειά, αν ήταν μετά την 1η Μάη<input id="dk-calc-d" type="date" min="2026-05-02" max="2026-12-31"></label>
 <button type="button" class="btn btn-red dk-calc-go" id="dk-calc-go">Υπολόγισε</button>
-<p class="dk-calc-out" id="dk-calc-o">Το δώρο σου, μικτά<b id="dk-calc-r">0,00&nbsp;€</b></p>
+<p class="dk-calc-out" id="dk-calc-o">Το δώρο σου, <span id="dk-calc-k">μικτά</span><b id="dk-calc-r">0,00&nbsp;€</b></p>
+<p class="dk-calc-note" id="dk-calc-nn" hidden>Με τον καθαρό μισθό βγαίνει περίπου το καθαρό δώρο, γιατί φόρος και εισφορές κόβονται από το δώρο σχεδόν όπως από τον μισθό.</p>
 </div>
 <script>
 (function () {
   var box = document.getElementById('dk-calc'); if (!box) return; box.hidden = false;
   var t = document.getElementById('dk-calc-t'), m = document.getElementById('dk-calc-m'), ml = document.getElementById('dk-calc-ml');
   var d = document.getElementById('dk-calc-d'), r = document.getElementById('dk-calc-r');
+  var n = document.getElementById('dk-calc-n'), k = document.getElementById('dk-calc-k'), nn = document.getElementById('dk-calc-nn');
   var start = Date.UTC(2026, 4, 1), end = Date.UTC(2026, 11, 31);
   // Διαβάζει το ποσό όπως κι αν γραφτεί: 1500, 1.500, 1500,50, 1.500,50, 1,500.50
   function num(v) {
@@ -88,7 +91,10 @@ sources:
   }
   function calc() {
     var daily = t.value === 'd';
-    ml.textContent = daily ? 'Ημερομίσθιο, μικτά (€)' : 'Μηνιαίος μισθός, μικτά (€)';
+    var net = n.value === 'n';
+    ml.textContent = (daily ? 'Ημερομίσθιο, ' : 'Μηνιαίος μισθός, ') + (net ? (daily ? 'καθαρό' : 'καθαρός') : (daily ? 'μικτό' : 'μικτός')) + ' (€)';
+    k.textContent = net ? 'καθαρά, περίπου' : 'μικτά';
+    nn.hidden = !net;
     var amount = num(m.value);
     var base = daily ? amount * 25 : amount;
     var from = start;
@@ -98,7 +104,7 @@ sources:
     var v = base * share * 1.041666;
     r.textContent = v.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
-  [t, m, d].forEach(function (el) { ['input', 'change', 'keyup'].forEach(function (ev) { el.addEventListener(ev, calc); }); });
+  [t, n, m, d].forEach(function (el) { ['input', 'change', 'keyup'].forEach(function (ev) { el.addEventListener(ev, calc); }); });
   var o = document.getElementById('dk-calc-o');
   function show() { calc(); o.classList.remove('flash'); void o.offsetWidth; o.classList.add('flash'); if (o.scrollIntoView) o.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   document.getElementById('dk-calc-go').addEventListener('click', show);

@@ -681,3 +681,5 @@ a.dk-card-in:hover .dk-issue{color:var(--paper)}
 .dk-calc .dk-calc-go{justify-self:start}
 .dk-calc-out.flash b{animation:dk-flash .9s ease-out}
 @keyframes dk-flash{0%{background:rgba(204,42,30,.18)}100%{background:transparent}}
+.dk-calc-note{margin:0;max-width:56ch;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.dk-calc-note[hidden]{display:none}
