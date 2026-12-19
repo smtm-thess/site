@@ -1,6 +1,8 @@
 // Τι δείχνει η κορυφή της αρχικής. Το site ξαναχτίζεται κάθε πρωί και σε κάθε
 // αλλαγή, οπότε η κορυφή αλλάζει μόνη της:
 //
+// 0. «koryfi»: ένα κείμενο της ενότητας «Η δουλειά μας» (src/data/koryfi.ts), ως
+//    και τη μέρα «until». Μετά η κορυφή γυρίζει σε ό,τι θα έδειχνε χωρίς αυτό.
 // 1. «agonas»: ο αγώνας της στιγμής (src/data/agonas.ts), ως και τη μέρα «until».
 //    Αν ανέβει κείμενο με ημερομηνία από τη μέρα του αγώνα και μετά (π.χ. το
 //    ρεπορτάζ το βράδυ της απεργίας), παίρνει αυτό αμέσως τη θέση του.
@@ -10,17 +12,19 @@
 //    φεύγει νωρίτερα.
 // 3. «sse»: αλλιώς, το μόνιμο μπλοκ της Κλαδικής Συλλογικής Σύμβασης.
 import { agonas } from '../data/agonas';
+import { koryfi } from '../data/koryfi';
 import { todayAthens, isoDate } from './dates';
 import { allTexts, type Text } from './texts';
 
 export const FRESH_DAYS = 30;
 
-export type Hero = { mode: 'agonas' } | { mode: 'text'; text: Text } | { mode: 'sse' };
+export type Hero = { mode: 'koryfi' } | { mode: 'agonas' } | { mode: 'text'; text: Text } | { mode: 'sse' };
 
 const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
 
 export async function hero(): Promise<Hero> {
   const today = todayAthens();
+  if (koryfi && today <= koryfi.until) return { mode: 'koryfi' };
   // Τα κείμενα από τη μέρα του αγώνα και μετά, το νεότερο πρώτο
   const since = (await allTexts()).filter(
     (t) => t.id !== agonas.text && t.data.hero && isoDate(t.data.date) >= agonas.countTo,

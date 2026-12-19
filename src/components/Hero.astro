@@ -3,6 +3,7 @@
 // (ο αγώνας της στιγμής, το νεότερο κείμενο ή το μόνιμο μπλοκ της Σύμβασης).
 import { Picture } from 'astro:assets';
 import { agonas } from '../data/agonas';
+import { koryfi } from '../data/koryfi';
 import { longDate } from '../lib/dates';
 import { u } from '../lib/url';
 import { allTexts, textHref } from '../lib/texts';
@@ -15,7 +16,28 @@ const call = (await allTexts()).find((t) => t.id === agonas.text);
 const t = h.mode === 'text' ? h.text : undefined;
 const photo = t?.data.photos[t.data.homePhoto] ?? t?.data.photos[0];
 ---
-{h.mode === 'agonas' ? (
+{h.mode === 'koryfi' && koryfi ? (
+  <section class="strike koryfi" aria-labelledby="koryfi-title">
+    <div class="wrap">
+      <div class="strike-top">
+        <p class="kicker">{koryfi.kicker}</p>
+        {koryfi.countTo && <p class="count" data-count={koryfi.countTo}></p>}
+      </div>
+      <h1 class="mega mega-lines" id="koryfi-title" aria-label={koryfi.title}>
+        {koryfi.titleLines.map((ln, j) => (
+          <span class="mline" aria-hidden="true">{[...ln].map((ch, i) => ch === ' ' ? ' ' : <span class="ltr" style={`--i:${i + j * 6}`}><span>{ch}</span></span>)}</span>
+        ))}
+      </h1>
+      <p class="date-line">{koryfi.dateLine}{koryfi.dateRed && <> <span class="red-t">{koryfi.dateRed}</span></>}</p>
+      <div class="facts">
+        {koryfi.facts.map((f) => <div><span class="lab">{f.label}</span><p>{f.text}</p></div>)}
+      </div>
+      <div class="btn-row">
+        {koryfi.buttons.map((b, i) => <a class={i === 0 ? 'btn btn-paper' : 'btn btn-line'} href={u(b.href)}>{b.label}</a>)}
+      </div>
+    </div>
+  </section>
+) : h.mode === 'agonas' ? (
   <>
   {agonas.poster && (
     <div class="poster-intro" id="poster-intro" hidden aria-hidden="true">

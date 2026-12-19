@@ -89,6 +89,9 @@ button{font:inherit;color:inherit}
 .mega-lines .mline{display:block;white-space:nowrap}
 .strike-sub{margin:.5em 0 0;font-family:var(--display);font-weight:900;font-size:clamp(22px,3.6cqi,44px);line-height:1;color:var(--paper);text-wrap:balance}
 .strike.dark .date-line{font-size:9.5cqi;margin-top:.45em}
+.koryfi .mega-lines{font-size:13.6cqi}
+.koryfi .mline:last-child,.koryfi .red-t{color:var(--ink)}
+.koryfi .date-line{font-size:8.2cqi;margin-top:.4em;color:var(--paper)}
 /* η αφίσα που ανοίγει πρώτη στην αρχική και φεύγει προς τα έξω */
 .poster-intro{position:fixed;inset:0;z-index:200;background:#151515;display:grid;place-items:center;padding:3vh 3vw;cursor:pointer}
 .poster-intro img{max-height:94vh;max-width:94vw;width:auto;height:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
