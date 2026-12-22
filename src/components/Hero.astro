@@ -4,6 +4,7 @@
 import { Picture } from 'astro:assets';
 import { agonas } from '../data/agonas';
 import { koryfi } from '../data/koryfi';
+import Giortes from './Giortes.astro';
 import { longDate } from '../lib/dates';
 import { u } from '../lib/url';
 import { allTexts, textHref } from '../lib/texts';
@@ -16,7 +17,9 @@ const call = (await allTexts()).find((t) => t.id === agonas.text);
 const t = h.mode === 'text' ? h.text : undefined;
 const photo = t?.data.photos[t.data.homePhoto] ?? t?.data.photos[0];
 ---
-{h.mode === 'koryfi' && koryfi ? (
+{h.mode === 'giortes' ? (
+  <Giortes />
+) : h.mode === 'koryfi' && koryfi ? (
   <section class="strike koryfi" aria-labelledby="koryfi-title">
     <div class="wrap">
       <div class="strike-top">

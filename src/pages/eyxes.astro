@@ -1,0 +1,10 @@
+---
+// Η ευχετήρια κάρτα σε δική της σελίδα, για το email και το Viber (smtm.gr/eyxes/).
+import Base from '../layouts/Base.astro';
+import Giortes from '../components/Giortes.astro';
+import { giortes } from '../data/giortes';
+const g = giortes!;
+---
+<Base title={`${g.title}! ${g.wish}`} description={g.text[0]} image={g.og}>
+  <Giortes />
+</Base>

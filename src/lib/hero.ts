@@ -1,6 +1,7 @@
 // Τι δείχνει η κορυφή της αρχικής. Το site ξαναχτίζεται κάθε πρωί και σε κάθε
 // αλλαγή, οπότε η κορυφή αλλάζει μόνη της:
 //
+// 00. «giortes»: η ευχετήρια κάρτα (src/data/giortes.ts), ως και τη μέρα «until».
 // 0. «koryfi»: ένα κείμενο της ενότητας «Η δουλειά μας» (src/data/koryfi.ts), ως
 //    και τη μέρα «until». Μετά η κορυφή γυρίζει σε ό,τι θα έδειχνε χωρίς αυτό.
 // 1. «agonas»: ο αγώνας της στιγμής (src/data/agonas.ts), ως και τη μέρα «until».
@@ -13,17 +14,19 @@
 // 3. «sse»: αλλιώς, το μόνιμο μπλοκ της Κλαδικής Συλλογικής Σύμβασης.
 import { agonas } from '../data/agonas';
 import { koryfi } from '../data/koryfi';
+import { giortes } from '../data/giortes';
 import { todayAthens, isoDate } from './dates';
 import { allTexts, type Text } from './texts';
 
 export const FRESH_DAYS = 30;
 
-export type Hero = { mode: 'koryfi' } | { mode: 'agonas' } | { mode: 'text'; text: Text } | { mode: 'sse' };
+export type Hero = { mode: 'giortes' } | { mode: 'koryfi' } | { mode: 'agonas' } | { mode: 'text'; text: Text } | { mode: 'sse' };
 
 const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
 
 export async function hero(): Promise<Hero> {
   const today = todayAthens();
+  if (giortes && today <= giortes.until) return { mode: 'giortes' };
   if (koryfi && today <= koryfi.until) return { mode: 'koryfi' };
   // Τα κείμενα από τη μέρα του αγώνα και μετά, το νεότερο πρώτο
   const since = (await allTexts()).filter(
