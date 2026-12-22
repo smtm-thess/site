@@ -1,0 +1,77 @@
+---
+// Η ευχετήρια κάρτα ως μπλοκ: στην κορυφή της αρχικής και στη σελίδα /eyxes/.
+import Elato from './Elato.astro';
+import { giortes } from '../data/giortes';
+import { u, abs } from '../lib/url';
+interface Props { heading?: 'h1' | 'h2' }
+const { heading = 'h1' } = Astro.props;
+const g = giortes!;
+const H = heading;
+const pageUrl = abs('/eyxes/', Astro.site);
+const shareText = `${g.title}! ${g.wish} Από το Σωματείο Μισθωτών Τεχνικών Μακεδονίας: ${pageUrl}`;
+const enc = encodeURIComponent;
+---
+<section class="giortes" aria-labelledby="giortes-title">
+  <div class="wrap gi-grid">
+    <div class="gi-tree"><Elato /></div>
+    <div class="gi-text">
+      <H class="gi-h" id="giortes-title">{g.title}</H>
+      <p class="gi-wish">{g.wish}</p>
+      {g.text.map((p) => <p class="gi-p">{p}</p>)}
+      <div class="btn-row">
+        <button class="btn btn-paper" type="button" id="gi-share" data-card={u(g.card)} data-url={pageUrl} data-text={`${g.title}! ${g.wish}`}>Στείλε την κάρτα σε συνάδελφο</button>
+        <a class="btn btn-line" href={u('/melos/')}>Γίνε μέλος</a>
+      </div>
+      <div class="gi-alt" id="gi-alt" hidden>
+        <a class="chip" href={`viber://forward?text=${enc(shareText)}`}>VIBER</a>
+        <a class="chip" href={`https://www.facebook.com/sharer/sharer.php?u=${enc(pageUrl)}`} rel="noopener" target="_blank">FACEBOOK</a>
+        <a class="chip" href={`mailto:?subject=${enc(g.title)}&body=${enc(shareText)}`}>EMAIL</a>
+        <button class="chip" type="button" data-copy={pageUrl} data-copied="Ο σύνδεσμος αντιγράφηκε">ΑΝΤΙΓΡΑΦΗ</button>
+      </div>
+      <p class="gi-dl"><a href={u(g.card)} download="Καλές γιορτές - ΣΜΤΜ.png">Κατέβασε την κάρτα</a> <span>για Viber, Instagram και story</span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .giortes{--gi-bg:#16336A;--el-bg:var(--gi-bg);background:var(--gi-bg);color:var(--paper);margin-top:32px;padding:clamp(28px,5vw,64px) 0 clamp(36px,6vw,72px);overflow:hidden}
+  .gi-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center}
+  .gi-tree{max-width:520px;width:100%;justify-self:center}
+  .gi-h{font-family:var(--display);font-weight:900;font-size:clamp(58px,6.8vw,108px);line-height:.92;margin:0;white-space:nowrap;letter-spacing:.003em}
+  .gi-wish{font-family:var(--text);font-weight:800;font-size:clamp(20px,2.3vw,28px);color:#FF5A43;margin:.45em 0 .9em}
+  .gi-p{max-width:34em;font-size:clamp(17px,1.5vw,19px);line-height:1.6;margin:0 0 1.4em;color:rgba(241,236,226,.92)}
+  .giortes .btn-line:hover{color:var(--gi-bg)}
+  .giortes .btn-paper:hover{background:#FF5A43;border-color:#FF5A43;color:var(--paper)}
+  .gi-alt[hidden]{display:none}
+  .gi-alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .gi-alt .chip{border-color:var(--paper);color:var(--paper)}
+  .gi-alt .chip:hover{background:var(--paper);color:var(--gi-bg)}
+  .gi-dl{margin:18px 0 0;font-size:15px}
+  .gi-dl a{color:var(--paper);font-weight:800;text-underline-offset:3px}
+  .gi-dl span{color:rgba(241,236,226,.6)}
+  @media (max-width:820px){
+    .gi-grid{grid-template-columns:1fr}
+    .gi-tree{max-width:300px}
+    .gi-text{text-align:left}
+  }
+</style>
+
+<script>
+  // «Στείλε την κάρτα»: στο κινητό ανοίγει το μοίρασμα του τηλεφώνου με την ίδια
+  // την εικόνα (Viber, WhatsApp, Instagram…). Αλλού δείχνει κουμπιά για Viber,
+  // Facebook, email και αντιγραφή.
+  const b = document.getElementById('gi-share') as HTMLButtonElement | null;
+  const alt = document.getElementById('gi-alt');
+  b?.addEventListener('click', async () => {
+    const { card = '', url = '', text = '' } = b.dataset;
+    try {
+      if (navigator.canShare) {
+        const blob = await (await fetch(card)).blob();
+        const file = new File([blob], 'kales-giortes-smtm.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); return; }
+      }
+      if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text, url }); return; }
+    } catch (e) { if ((e as Error).name === 'AbortError') return; }
+    if (alt) alt.hidden = false;
+  });
+</script>

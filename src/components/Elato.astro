@@ -1,0 +1,128 @@
+---
+// Το έλατο της ευχετήριας κάρτας: δικτύωμα που σχεδιάζεται μόνο του από την
+// κορυφή προς τα κάτω, μετά πέφτουν οι μπάλες και ανάβει το αστέρι. Κλικ σε
+// μπάλα την κουνάει. Ίδια γεωμετρία με την κάρτα (anakoinoseis/eyxes-2026/make_karta_v2.py).
+// Χρώματα από το γονικό στοιχείο: --el-ink, --el-red, --el-bg.
+interface Props { label?: string }
+const { label = 'Έλατο σχεδιασμένο σαν μεταλλικό δικτύωμα, με κόκκινες μπάλες και κόκκινο αστέρι' } = Astro.props;
+
+const P = 62, HR = 100, Y0 = 190, CX = 0;
+type Pt = [number, number];
+type Ln = { a: Pt; b: Pt; c: 'c' | 'm' };
+const TIERS: [number, number, number][] = [[0, 0, 2], [2, 1, 2], [4, 2, 3]];
+const lines: Ln[] = [];
+const nodes: Pt[] = [];
+const rowNodes = (r: number, half: number): Pt[] =>
+  Array.from({ length: 2 * half + 1 }, (_, i) => [CX + (i - half) * P, Y0 + r * HR]);
+const add = (p: Pt) => { if (!nodes.some((q) => q[0] === p[0] && q[1] === p[1])) nodes.push(p); };
+const chordRows: Pt[][] = [];
+for (const [r0, h0, n] of TIERS) {
+  for (let i = 0; i < n; i++) {
+    const up = rowNodes(r0 + i, h0 + i), dn = rowNodes(r0 + i + 1, h0 + i + 1);
+    [...up, ...dn].forEach(add);
+    if (up.length === 1) { dn.forEach((q) => lines.push({ a: up[0], b: q, c: 'm' })); continue; }
+    lines.push({ a: up[0], b: dn[0], c: 'c' }, { a: up[up.length - 1], b: dn[dn.length - 1], c: 'c' });
+    up.forEach((p, k) => lines.push({ a: p, b: dn[k + 1], c: 'm' }));
+    for (let k = 0; k < up.length - 1; k++) {
+      const a = up[k], b = up[k + 1];
+      lines.push((a[0] + b[0]) / 2 < CX ? { a, b: dn[k + 2], c: 'm' } : { a: b, b: dn[k + 1], c: 'm' });
+    }
+  }
+  const last = rowNodes(r0 + n, h0 + n);
+  chordRows.push(last);
+  lines.push({ a: last[0], b: last[last.length - 1], c: 'c' });
+}
+lines.push({ a: rowNodes(0, 0)[0], b: rowNodes(2, 2)[0], c: 'c' }, { a: rowNodes(0, 0)[0], b: rowNodes(2, 2)[4], c: 'c' });
+const GROUND = Y0 + 7 * HR + 60;
+const picks = [[0, -1], [0, 2, -1], [0, 2, 7, -1]];
+const balls: { p: Pt; drop: number }[] = [];
+chordRows.forEach((row, ri) => picks[ri].forEach((k) => {
+  const p = row.at(k)!;
+  const i = balls.length;
+  balls.push({ p, drop: i % 2 === 0 || p[1] >= GROUND - 60 ? 32 : 52 });
+}));
+// Χρόνος: η σχεδίαση κατεβαίνει από την κορυφή σε DRAW δευτερόλεπτα
+const DRAW = 1.9;
+const t = (y: number) => +(((y - Y0) / (GROUND - Y0)) * DRAW).toFixed(2);
+const star = (cx: number, cy: number, R: number, r: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rad = i % 2 ? r : R;
+    return `${(cx + rad * Math.cos(a)).toFixed(1)},${(cy + rad * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+const tx = CX - 24, ty = GROUND - 60;
+---
+<svg class="elato" viewBox="-345 100 690 880" role="img" aria-label={label}>
+  <defs><clipPath id="el-trunk"><rect x={tx} y={ty} width="48" height="60" /></clipPath></defs>
+  <g class="el-draw">
+    <rect class="el-c el-l" x={tx} y={ty} width="48" height="60" pathLength="1" style={`--d:${t(ty)}s`} />
+    <g clip-path="url(#el-trunk)">
+      {Array.from({ length: 10 }, (_, i) => <line class="el-h el-l" x1={tx - 60 + i * 12} y1={ty + 60} x2={tx + i * 12} y2={ty} pathLength="1" style={`--d:${t(ty) + 0.2}s`} />)}
+    </g>
+    <line class="el-c el-l" x1={CX - 130} y1={GROUND} x2={CX + 130} y2={GROUND} pathLength="1" style={`--d:${t(GROUND)}s`} />
+    {Array.from({ length: 20 }, (_, i) => <line class="el-h el-l" x1={CX - 130 + i * 13} y1={GROUND + 14} x2={CX - 118 + i * 13} y2={GROUND} pathLength="1" style={`--d:${t(GROUND) + 0.1}s`} />)}
+    {lines.map(({ a, b, c }) => (
+      <line class={`el-${c} el-l`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} pathLength="1" style={`--d:${t(Math.min(a[1], b[1]))}s`} />
+    ))}
+    {nodes.map(([x, y]) => <circle class="el-node" cx={x} cy={y} r="5" style={`--d:${t(y) + 0.25}s`} />)}
+  </g>
+  {balls.map(({ p: [x, y], drop }, i) => (
+    <g class="el-ball" style={`--d:${(DRAW + 0.35 + i * 0.09).toFixed(2)}s;--o:${x}px ${y}px;--s:${(2.6 + (i % 4) * 0.35).toFixed(2)}s`}>
+      <g class="el-swing">
+        <line class="el-str" x1={x} y1={y + 5} x2={x} y2={y + drop - 13} />
+        <circle class="el-bauble" cx={x} cy={y + drop} r="13" />
+        <circle class="el-hit" cx={x} cy={y + drop / 2 + 4} r="24" />
+      </g>
+    </g>
+  ))}
+  <g class="el-star" style={`--d:${(DRAW + 1.4).toFixed(2)}s`}>
+    <polygon points={star(CX, Y0 - 38, 38, 16)} />
+  </g>
+</svg>
+
+<style>
+  .elato{display:block;width:100%;height:auto;overflow:visible;--el-ink:var(--paper);--el-red:#FF5A43}
+  .el-c,.el-m,.el-h{fill:none;stroke:var(--el-ink);stroke-linecap:round}
+  .el-c{stroke-width:3.2}
+  .el-m{stroke-width:1.6}
+  .el-h{stroke-width:1.2;opacity:.55}
+  .el-node{fill:var(--el-bg);stroke:var(--el-ink);stroke-width:2;transform-box:fill-box;transform-origin:center}
+  .el-str{stroke:var(--el-ink);stroke-width:1.2;opacity:.55}
+  .el-bauble{fill:var(--el-red)}
+  .el-hit{fill:transparent;cursor:pointer}
+  .el-star polygon{fill:var(--el-red)}
+  .el-star{transform-box:fill-box;transform-origin:center}
+  .el-swing{transform-box:view-box;transform-origin:var(--o)}
+  .el-ball{transform-box:view-box;transform-origin:var(--o)}
+
+  @media (prefers-reduced-motion:no-preference){
+    .elato.go .el-l{stroke-dasharray:1;stroke-dashoffset:1;animation:el-draw .55s cubic-bezier(.4,0,.2,1) var(--d) forwards}
+    .elato.go .el-node{transform:scale(0);animation:el-pop .35s cubic-bezier(.3,1.6,.5,1) var(--d) forwards}
+    .elato.go .el-ball{opacity:0;animation:el-drop .7s cubic-bezier(.3,1.5,.5,1) var(--d) forwards}
+    .elato.go .el-swing{animation:el-sway var(--s) ease-in-out calc(var(--d) + .7s) infinite alternate}
+    .elato.go .el-swing.kick{animation:el-kick 1.6s cubic-bezier(.2,.8,.3,1)}
+    .elato.go .el-star{transform:scale(0) rotate(-120deg);animation:el-star .8s cubic-bezier(.3,1.6,.5,1) var(--d) forwards, el-twinkle 4.5s ease-in-out calc(var(--d) + 1.5s) infinite}
+  }
+  @keyframes el-draw{to{stroke-dashoffset:0}}
+  @keyframes el-pop{to{transform:scale(1)}}
+  @keyframes el-drop{from{opacity:0;transform:translateY(-26px) scaleY(.6)}to{opacity:1;transform:none}}
+  @keyframes el-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  @keyframes el-kick{0%{transform:rotate(0)}15%{transform:rotate(24deg)}35%{transform:rotate(-16deg)}55%{transform:rotate(9deg)}75%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+  @keyframes el-star{to{transform:none}}
+  @keyframes el-twinkle{0%,82%,100%{transform:none}88%{transform:scale(1.18) rotate(12deg)}94%{transform:scale(.96) rotate(-4deg)}}
+</style>
+
+<script>
+  // Η σχεδίαση ξεκινά όταν το έλατο φανεί στην οθόνη. Κλικ σε μπάλα: κούνημα.
+  document.querySelectorAll<SVGSVGElement>('svg.elato').forEach((svg) => {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { svg.classList.add('go'); io.disconnect(); }
+    }, { threshold: 0.25 });
+    io.observe(svg);
+    svg.querySelectorAll<SVGGElement>('.el-swing').forEach((g) => {
+      const kick = () => { g.classList.remove('kick'); void g.getBoundingClientRect(); g.classList.add('kick'); };
+      g.addEventListener('click', kick);
+      g.addEventListener('pointerenter', kick);
+      g.addEventListener('animationend', (e) => { if (e.animationName.includes('kick')) g.classList.remove('kick'); });
+    });
+  });
+</script>
