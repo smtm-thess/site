@@ -34,14 +34,14 @@ const enc = encodeURIComponent;
 </section>
 
 <style>
-  .giortes{--gi-bg:#16336A;--el-bg:var(--gi-bg);background:var(--gi-bg);color:var(--paper);margin-top:32px;padding:clamp(28px,5vw,64px) 0 clamp(36px,6vw,72px);overflow:hidden}
+  .giortes{--gi-bg:#123A2C;--gi-red:#F0523B;--el-bg:var(--gi-bg);--el-red:var(--gi-red);--el-ink:var(--paper);background:var(--gi-bg);color:var(--paper);margin-top:32px;padding:clamp(28px,5vw,64px) 0 clamp(36px,6vw,72px);overflow:hidden}
   .gi-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center}
   .gi-tree{max-width:520px;width:100%;justify-self:center}
   .gi-h{font-family:var(--display);font-weight:900;font-size:clamp(58px,6.8vw,108px);line-height:.92;margin:0;white-space:nowrap;letter-spacing:.003em}
-  .gi-wish{font-family:var(--text);font-weight:800;font-size:clamp(20px,2.3vw,28px);color:#FF5A43;margin:.45em 0 .9em}
+  .gi-wish{font-family:var(--text);font-weight:800;font-size:clamp(20px,2.3vw,28px);color:var(--gi-red);margin:.45em 0 .9em}
   .gi-p{max-width:34em;font-size:clamp(17px,1.5vw,19px);line-height:1.6;margin:0 0 1.4em;color:rgba(241,236,226,.92)}
   .giortes .btn-line:hover{color:var(--gi-bg)}
-  .giortes .btn-paper:hover{background:#FF5A43;border-color:#FF5A43;color:var(--paper)}
+  .giortes .btn-paper:hover{background:var(--gi-red);border-color:var(--gi-red);color:var(--paper)}
   .gi-alt[hidden]{display:none}
   .gi-alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .gi-alt .chip{border-color:var(--paper);color:var(--paper)}

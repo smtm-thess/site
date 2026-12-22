@@ -9,9 +9,6 @@ export const giortes: {
   text: string[];
   card: string;       // η κάρτα για κατέβασμα και μοίρασμα (4:5)
   og: string;         // η εικόνα για Viber/Facebook (1200×630)
-  // Ερώτηση ενός κλικ στη σελίδα /eyxes/ και στο email. Το email στέλνει στο
-  // /eyxes/?psifos=<id>. Κάθε απάντηση μετριέται στο GoatCounter ως «psifos/<id>».
-  psifos: { question: string; note: string; thanks: string; options: { id: string; label: string }[] };
 } | null = {
   until: '2027-01-06',
   title: 'Καλές γιορτές',
@@ -21,15 +18,4 @@ export const giortes: {
   ],
   card: '/img/eyxes-2026-27.png',
   og: '/img/eyxes-2026-27-og.png',
-  psifos: {
-    question: 'Τι πρέπει να κερδίσουμε πρώτα το 2027;',
-    note: 'Ένα κλικ αρκεί. Τα αποτελέσματα θα τα δημοσιεύσουμε τον Γενάρη.',
-    thanks: 'Ευχαριστούμε, το σημειώσαμε! Τα αποτελέσματα θα τα δημοσιεύσουμε τον Γενάρη. Αν θες να μας πεις περισσότερα για τη δουλειά σου, γράψε μας.',
-    options: [
-      { id: 'misthoi', label: 'Μισθούς που φτάνουν' },
-      { id: 'oraria', label: '7ωρο και πληρωμένες υπερωρίες' },
-      { id: 'mplokaki', label: 'Σύμβαση αντί για μπλοκάκι' },
-      { id: 'allo', label: 'Κάτι άλλο, θα σας γράψω' },
-    ],
-  },
 };

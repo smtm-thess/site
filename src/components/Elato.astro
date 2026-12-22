@@ -2,7 +2,7 @@
 // Το έλατο της ευχετήριας κάρτας: δικτύωμα που σχεδιάζεται μόνο του από την
 // κορυφή προς τα κάτω, μετά πέφτουν οι μπάλες και ανάβει το αστέρι. Κλικ σε
 // μπάλα την κουνάει. Ίδια γεωμετρία με την κάρτα (anakoinoseis/eyxes-2026/make_karta_v2.py).
-// Χρώματα από το γονικό στοιχείο: --el-ink, --el-red, --el-bg.
+// Χρώματα από το γονικό στοιχείο: --el-ink (γραμμές), --el-red (μπάλες, αστέρι), --el-bg (φόντο κόμβων).
 interface Props { label?: string }
 const { label = 'Έλατο σχεδιασμένο σαν μεταλλικό δικτύωμα, με κόκκινες μπάλες και κόκκινο αστέρι' } = Astro.props;
 
@@ -80,16 +80,16 @@ const tx = CX - 24, ty = GROUND - 60;
 </svg>
 
 <style>
-  .elato{display:block;width:100%;height:auto;overflow:visible;--el-ink:var(--paper);--el-red:#FF5A43}
-  .el-c,.el-m,.el-h{fill:none;stroke:var(--el-ink);stroke-linecap:round}
+  .elato{display:block;width:100%;height:auto;overflow:visible}
+  .el-c,.el-m,.el-h{fill:none;stroke:var(--el-ink,var(--paper));stroke-linecap:round}
   .el-c{stroke-width:3.2}
   .el-m{stroke-width:1.6}
   .el-h{stroke-width:1.2;opacity:.55}
-  .el-node{fill:var(--el-bg);stroke:var(--el-ink);stroke-width:2;transform-box:fill-box;transform-origin:center}
-  .el-str{stroke:var(--el-ink);stroke-width:1.2;opacity:.55}
-  .el-bauble{fill:var(--el-red)}
+  .el-node{fill:var(--el-bg,var(--ink));stroke:var(--el-ink,var(--paper));stroke-width:2;transform-box:fill-box;transform-origin:center}
+  .el-str{stroke:var(--el-ink,var(--paper));stroke-width:1.2;opacity:.55}
+  .el-bauble{fill:var(--el-red,#F0523B)}
   .el-hit{fill:transparent;cursor:pointer}
-  .el-star polygon{fill:var(--el-red)}
+  .el-star polygon{fill:var(--el-red,#F0523B)}
   .el-star{transform-box:fill-box;transform-origin:center}
   .el-swing{transform-box:view-box;transform-origin:var(--o)}
   .el-ball{transform-box:view-box;transform-origin:var(--o)}
