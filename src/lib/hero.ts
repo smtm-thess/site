@@ -1,6 +1,8 @@
 // Τι δείχνει η κορυφή της αρχικής. Το site ξαναχτίζεται κάθε πρωί και σε κάθε
 // αλλαγή, οπότε η κορυφή αλλάζει μόνη της:
 //
+// 000. «agonas» με «first: true»: ο αγώνας της στιγμής μπαίνει πάνω από όλα, ως
+//    και τη μέρα «until» (π.χ. μια συγκέντρωση μέσα στις γιορτές).
 // 00. «giortes»: η ευχετήρια κάρτα (src/data/giortes.ts), ως και τη μέρα «until».
 // 0. «koryfi»: ένα κείμενο της ενότητας «Η δουλειά μας» (src/data/koryfi.ts), ως
 //    και τη μέρα «until». Μετά η κορυφή γυρίζει σε ό,τι θα έδειχνε χωρίς αυτό.
@@ -26,6 +28,7 @@ const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) /
 
 export async function hero(): Promise<Hero> {
   const today = todayAthens();
+  if (agonas.first && today <= agonas.until) return { mode: 'agonas' };
   if (giortes && today <= giortes.until) return { mode: 'giortes' };
   if (koryfi && today <= koryfi.until) return { mode: 'koryfi' };
   // Τα κείμενα από τη μέρα του αγώνα και μετά, το νεότερο πρώτο
