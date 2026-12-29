@@ -77,6 +77,10 @@ button{font:inherit;color:inherit}
 .strike .btn-row{margin-top:34px}
 /* μαύρο μπλοκ αγώνα, στα χρώματα της αφίσας */
 .strike.dark{background:var(--ink)}
+.date-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.date-row .date-line{flex:none;white-space:nowrap}
+.date-art{flex:0 1 380px;min-width:0;margin-bottom:-8px}
+@media (max-width:700px){.date-row{flex-direction:column;align-items:stretch}.date-art{flex:none;width:min(100%,340px);margin:14px 0 0}}
 .strike.dark .kicker{color:var(--paper)}
 .strike.dark .count{color:var(--red)}
 .strike.dark .date-line{color:var(--paper)}

@@ -5,6 +5,7 @@ import { Picture } from 'astro:assets';
 import { agonas } from '../data/agonas';
 import { koryfi } from '../data/koryfi';
 import Giortes from './Giortes.astro';
+import KouvaArt from './KouvaArt.astro';
 import { longDate } from '../lib/dates';
 import { u } from '../lib/url';
 import { allTexts, textHref } from '../lib/texts';
@@ -88,7 +89,14 @@ const photo = t?.data.photos[t.data.homePhoto] ?? t?.data.photos[0];
         <h1 class="mega" id="strike-title" aria-label={agonas.title}>{[...agonas.title].map((ch, i) => <span class="ltr" aria-hidden="true" style={`--i:${i}`}><span>{ch}</span></span>)}</h1>
       )}
       {agonas.sub && <p class="strike-sub">{agonas.sub}</p>}
-      <p class="date-line">{agonas.dateLine}{agonas.dateRed && <> <span class="red-t">{agonas.dateRed}</span></>}</p>
+      {agonas.art ? (
+        <div class="date-row">
+          <p class="date-line">{agonas.dateLine}{agonas.dateRed && <> <span class="red-t">{agonas.dateRed}</span></>}</p>
+          <div class="date-art">{agonas.art === 'kouva' && <KouvaArt />}</div>
+        </div>
+      ) : (
+        <p class="date-line">{agonas.dateLine}{agonas.dateRed && <> <span class="red-t">{agonas.dateRed}</span></>}</p>
+      )}
       <div class="facts">
         {agonas.facts.map((f) => <div><span class="lab">{f.label}</span><p>{f.text}</p></div>)}
       </div>
